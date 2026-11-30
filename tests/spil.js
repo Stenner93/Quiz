@@ -56,6 +56,11 @@ const check = (ok, msg) => { console.log((ok ? '  ✓ ' : '  ✗ ') + msg); if (
     // Tidslinje: 2 runder, spiller 1 placerer rigtigt, spiller 2 forkert
     await p.click('#tlGoBtn'); await p.click('#tlRoundSeg button[data-n="2"]'); await p.click('#tlGo'); await p.waitForTimeout(300);
     check(await p.evaluate(() => TLG.line.length === 4), 'Tidslinje starter med 4 kort');
+    await p.click('#tlHand .tlcard >> nth=0'); await p.click('#tlHand .tlcard >> nth=0');
+    check(await p.evaluate(() => !!document.querySelector('#mbox .tlzoom') && TLG.sel === 0), 'Tidslinje: tryk på valgt kort viser det stort');
+    await p.click('#tlZClose'); await p.click('#tlLine .tlcard >> nth=0');
+    check(await p.evaluate(() => !!document.querySelector('#mbox .tlzoom .zyear')), 'Tidslinje: kort på tidslinjen kan ses stort med årstal');
+    await p.click('#tlZClose'); await p.evaluate(() => { TLG.sel = null; tlRender(); });
     let turns = 0;
     while (await p.evaluate(() => TLG.phase === 'play') && turns < 60) {
       const r0 = await p.evaluate(() => TLG.round);

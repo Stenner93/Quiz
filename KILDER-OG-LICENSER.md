@@ -170,6 +170,10 @@ Alle malerier er i public domain (kunstneren døde for mere end 70 år siden). G
 | mal_venus.jpg | Venus’ fødsel | Sandro Botticelli (ca. 1485) | Public domain | [link](https://commons.wikimedia.org/wiki/File:Sandro_Botticelli_-_La_nascita_di_Venere_-_Google_Art_Project_-_edited.jpg) |
 | mal_whistler.jpg | Whistlers mor | James McNeill Whistler (1871) | Public domain | [link](https://commons.wikimedia.org/wiki/File:Whistlers_Mother_high_res.jpg) |
 
+## Skrifttyper
+
+Appen bruger [Inter](https://github.com/rsms/inter) og [Space Grotesk](https://github.com/floriankarsten/space-grotesk), begge under SIL Open Font License 1.1. Filerne ligger i `fonts/` (hentet via Fontsource) sammen med licensteksterne, så appen også virker offline.
+
 ## Ikon og kode
 
 Ikonet og appens kode er lavet til appen. Der er ikke valgt en åben licens for koden.

@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#14223f">
+<meta name="theme-color" content="#0a0f1c">
+<link rel="preload" href="fonts/space-grotesk-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="mobile-web-app-capable" content="yes">
 <title>Quiz app</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -24,29 +26,35 @@
       </div>
     </header>
     <div class="tiles">
-      <div class="tile t-sj">
-        <div class="ticon">★</div>
-        <h2>Stjernejagt</h2>
-        <p>Quiz-brætspil: slå med terningen, svar rigtigt og saml en stjerne i hver af de seks kategorier.</p>
-        <p class="tstatus hidden" id="sjStatus"></p>
-        <div class="tbtns"><button class="btn tres hidden" id="sjResume">Fortsæt</button><button class="btn primary" id="sjGo">Spil →</button></div>
+      <div class="tile frame t-sj">
+        <div class="tart" id="artSj"></div>
+        <div class="tin">
+          <h2>Stjernejagt</h2>
+          <p>Quiz-brætspil: slå med terningen, svar rigtigt og saml en stjerne i hver af de seks kategorier.</p>
+          <p class="tstatus hidden" id="sjStatus"></p>
+          <div class="tbtns"><button class="btn tres hidden" id="sjResume">Fortsæt</button><button class="btn primary" id="sjGo">Spil</button></div>
+        </div>
       </div>
-      <div class="tile t-kr">
-        <div class="ticon">◎</div>
-        <h2>Quizisk Roulette</h2>
-        <p>Ti svar i en krans. Tag et svar mere – eller sig pas og gem dine point.</p>
-        <p class="tstatus hidden" id="krStatus"></p>
-        <div class="tbtns"><button class="btn tres hidden" id="krResume">Fortsæt</button><button class="btn primary" id="krGoBtn">Spil →</button></div>
+      <div class="tile frame t-kr">
+        <div class="tart" id="artKr"></div>
+        <div class="tin">
+          <h2>Quizisk Roulette</h2>
+          <p>Ti svar i en krans. Tag et svar mere – eller sig pas og gem dine point.</p>
+          <p class="tstatus hidden" id="krStatus"></p>
+          <div class="tbtns"><button class="btn tres hidden" id="krResume">Fortsæt</button><button class="btn primary" id="krGoBtn">Spil</button></div>
+        </div>
       </div>
-      <div class="tile t-tl">
-        <div class="ticon">⟷</div>
-        <h2>Tidslinje</h2>
-        <p>Læg begivenhederne i den rigtige rækkefølge. Først til at tømme hånden vinder.</p>
-        <p class="tstatus hidden" id="tlStatus"></p>
-        <div class="tbtns"><button class="btn tres hidden" id="tlResume">Fortsæt</button><button class="btn primary" id="tlGoBtn">Spil →</button></div>
+      <div class="tile frame t-tl">
+        <div class="tart" id="artTl"></div>
+        <div class="tin">
+          <h2>Tidslinje</h2>
+          <p>Læg begivenhederne i den rigtige rækkefølge. Først til at tømme hånden vinder.</p>
+          <p class="tstatus hidden" id="tlStatus"></p>
+          <div class="tbtns"><button class="btn tres hidden" id="tlResume">Fortsæt</button><button class="btn primary" id="tlGoBtn">Spil</button></div>
+        </div>
       </div>
     </div>
-    <div class="row center homefoot">
+    <div class="homefoot">
       <button id="fsBtn" class="btn">Fuld skærm</button>
       <button id="repBtn" class="btn">⚑ Rapporter</button>
     </div>
@@ -103,45 +111,47 @@
 </section>
 
 <!-- ============ SPIL ============ -->
-<section id="game" class="screen hidden">
-  <div id="boardWrap">
-    <svg id="board" viewBox="0 0 1000 1000" aria-label="Spillebræt"></svg>
-    <div id="center"></div>
-  </div>
-  <aside id="panel">
-    <div class="side-top">
+<section id="game" class="screen gscreen hidden">
+  <header class="gbar">
+    <button id="menuBtn" class="gb">☰ Menu</button>
+    <span class="gtitle">Stjernejagt</span><span class="ginfo" id="sjBar"></span>
+    <div class="gbtns"><button id="undoBtn" class="gb">↶ Fortryd</button><button id="rules2Btn" class="gb">Regler</button><button id="sjFlipBtn" class="gb">⟲ Vend skærm: fra</button></div>
+  </header>
+  <div class="gbody">
+    <div id="boardWrap" class="frame">
+      <svg id="board" viewBox="0 0 1000 1000" aria-label="Spillebræt"></svg>
+      <div id="center"></div>
+    </div>
+    <aside id="panel" class="gpanel">
+      <div class="eyebrow">Stillingen</div>
       <div id="players"></div>
       <div id="legend" aria-label="Kategorier"></div>
-    </div>
-    <div class="manual">
-      <span>Slog med rigtig terning:</span>
-      <div class="manual-btns" id="manualBtns"></div>
-    </div>
-    <div class="row">
-      <button id="undoBtn" class="btn">↶ Fortryd</button>
-      <button id="rules2Btn" class="btn">Regler</button>
-      <button id="menuBtn" class="btn">Menu</button>
-    </div>
-    <button id="sjFlipBtn" class="btn flipbtn">⟲ Vend skærm: fra</button>
-  </aside>
+      <div class="manual">
+        <span>Slog med rigtig terning:</span>
+        <div class="manual-btns" id="manualBtns"></div>
+      </div>
+    </aside>
+  </div>
 </section>
 
 <!-- ============ KRANSEN ============ -->
-<section id="kransen" class="screen hidden">
-  <div id="krWrap">
-    <div id="krRing"></div>
-    <div id="krCenter"></div>
-  </div>
-  <aside id="krPanel">
-    <div id="krPlayers"></div>
-    <button id="krPass" class="btn primary big">Pas</button>
-    <div class="row">
-      <button id="krUndo" class="btn">↶ Fortryd</button>
-      <button id="krRulesBtn" class="btn">Regler</button>
-      <button id="krMenu" class="btn">Menu</button>
+<section id="kransen" class="screen gscreen hidden">
+  <header class="gbar">
+    <button id="krMenu" class="gb">☰ Menu</button>
+    <span class="gtitle">Quizisk Roulette</span><span class="ginfo" id="krBar"></span>
+    <div class="gbtns"><button id="krUndo" class="gb">↶ Fortryd</button><button id="krRulesBtn" class="gb">Regler</button><button id="krFlipBtn" class="gb">⟲ Vend skærm</button></div>
+  </header>
+  <div class="gbody">
+    <div id="krWrap" class="frame">
+      <div id="krRing"></div>
+      <div id="krCenter"></div>
     </div>
-    <button id="krFlipBtn" class="btn flipbtn">⟲ Vend skærm</button>
-  </aside>
+    <aside id="krPanel" class="gpanel">
+      <div class="eyebrow">Stillingen</div>
+      <div id="krPlayers"></div>
+      <button id="krPass" class="btn primary big">Pas</button>
+    </aside>
+  </div>
 </section>
 
 <!-- ============ ROULETTE: OPSÆTNING ============ -->
@@ -161,19 +171,25 @@
 </section>
 
 <!-- ============ TIDSLINJE ============ -->
-<section id="tidslinje" class="screen hidden">
-  <div id="tlInfo"></div>
-  <div id="tlLine"></div>
-  <div id="tlHand"></div>
-  <aside id="tlPanel">
-    <div id="tlPlayers"></div>
-    <div class="row">
-      <button id="tlUndo" class="btn">↶ Fortryd</button>
-      <button id="tlRulesBtn" class="btn">Regler</button>
-      <button id="tlMenu" class="btn">Menu</button>
+<section id="tidslinje" class="screen gscreen hidden">
+  <header class="gbar">
+    <button id="tlMenu" class="gb">☰ Menu</button>
+    <span class="gtitle">Tidslinje</span><span class="ginfo" id="tlBar"></span>
+    <div class="gbtns"><button id="tlUndo" class="gb">↶ Fortryd</button><button id="tlRulesBtn" class="gb">Regler</button><button id="tlFlipBtn" class="gb">⟲ Vend skærm</button></div>
+  </header>
+  <div class="gbody">
+    <div class="tlmain">
+      <div id="tlBoard" class="frame">
+        <div id="tlLine"></div>
+        <div id="tlInfo"></div>
+      </div>
+      <div class="tlhandwrap"><div class="eyebrow" id="tlHandLbl"></div><div id="tlHand"></div></div>
     </div>
-    <button id="tlFlipBtn" class="btn flipbtn">⟲ Vend skærm</button>
-  </aside>
+    <aside id="tlPanel" class="gpanel">
+      <div class="eyebrow">Stillingen</div>
+      <div id="tlPlayers"></div>
+    </aside>
+  </div>
 </section>
 
 <div id="modal" class="hidden"><div id="mbox"></div></div>

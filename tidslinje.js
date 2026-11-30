@@ -206,26 +206,64 @@ function tlShow() {
 function tlOrient() {
   const p = TLG.players[TLG.turn];
   document.body.classList.toggle('tlflip', (!!TLG.flip && !!p && p.side === 'up') !== !!TLG.flipX);
-  $('#tlFlipBtn').textContent = flipLabel(!!TLG.flip);
+  setFlipBtn($('#tlFlipBtn'), !!TLG.flip);
+}
+// ét kort som HTML. mode: 'line' (med årstal) eller 'hand' (årstal skjult)
+function tlCardHTML(c, mode, extra = '', attrs = '') {
+  const pic = c.img ? `<div class="tlpic"><img class="tlimg" src="${esc(c.img)}" alt=""><span class="tlz" aria-hidden="true">⤢</span></div>` : '';
+  const tag = mode === 'hand' ? 'button' : 'div';
+  return `<${tag} class="tlcard ${c.img ? 'pic' : ''} ${extra}" ${attrs}>${pic}<div class="tlx"><div class="tly">${mode === 'hand' ? 'Årstal ?' : esc(tlFmt(c.w))}</div><div class="tlt">${esc(c.t)}</div></div></${tag}>`;
+}
+// kreditering af billedet (samme billeder som i rouletten); vises kun med årstal, da malerkrediteringen afslører året
+let TL_CRED = null;
+const tlCredit = img => {
+  if (!TL_CRED) { TL_CRED = {}; (window.KRANS || []).forEach(k => (k.items || []).forEach(it => { if (it.img && it.credit) TL_CRED[it.img] = it.credit; })); }
+  return TL_CRED[img] || '';
+};
+// vis et kort stort – fra hånden uden årstal (med "Vælg"), fra tidslinjen med årstal
+function tlZoom(c, handIndex) {
+  const hand = handIndex != null, setName = (TL_SETS().find(s => s.id === c.set) || { name: c.set }).name;
+  openModal(`<div class="tlzoom">${c.img ? `<div class="zpic"><img src="${esc(c.img)}" alt="${esc(c.t)}"></div>` : ''}
+    <div class="qbody">
+      <div class="zmeta">${hand ? 'Årstal ?' : 'På tidslinjen'} <span>· ${esc(setName)}</span></div>
+      ${hand ? '' : `<div class="zyear">${esc(tlFmt(c.w))}</div>`}
+      <div class="qtext">${esc(c.t)}</div>
+      ${c.img && !hand && tlCredit(c.img) ? `<div class="hint">${esc(tlCredit(c.img))}</div>` : ''}
+      <div class="row"><button class="btn" id="tlZClose" style="flex:1">Luk</button>
+        ${hand && TLG.sel !== handIndex ? '<button class="btn primary" id="tlZSel" style="flex:2">Vælg dette kort</button>' : ''}</div>
+    </div></div>`);
+  $('#tlZClose').onclick = closeModal;
+  const s = document.getElementById('tlZSel');
+  if (s) s.onclick = () => { closeModal(); TLG.sel = handIndex; tlSave(); tlRender(); };
 }
 function tlRender() {
   const p = TLG.players[TLG.turn], play = TLG.phase === 'play', sel = TLG.sel !== null && play;
-  const slot = i => `<button class="tlslot ${sel ? 'on' : ''}" data-s="${i}" ${sel ? '' : 'disabled'} aria-label="Placer her">${sel ? '＋' : ''}</button>`;
+  const slot = i => `<button class="tlslot ${sel ? 'on' : ''}" data-s="${i}" ${sel ? '' : 'disabled'} aria-label="Placer her">＋</button>`;
   const L = TLG.line.map(tlById);
   const ghost = tlGhost && tlById(tlGhost.id);
-  const ghostHTML = ghost ? `<div class="tlcard ghost"><div class="tly">${esc(tlFmt(ghost.w))}</div><div class="tlt">${esc(ghost.t)}</div></div>` : '';
-  $('#tlLine').innerHTML = (ghost && tlGhost.slot === 0 ? ghostHTML : '') + slot(0) + L.map((c, i) => `<div class="tlcard ${TLG.last && TLG.last.ok && TLG.last.id === c.id ? 'new' : ''}" data-id="${c.id}">
-      ${c.img ? `<img class="tlimg" src="${esc(c.img)}" alt="">` : ''}<div class="tly">${esc(tlFmt(c.w))}</div><div class="tlt">${esc(c.t)}</div></div>${ghost && tlGhost.slot === i + 1 ? ghostHTML : ''}${slot(i + 1)}`).join('');
+  const ghostHTML = ghost ? tlCardHTML(ghost, 'line', 'ghost') : '';
+  $('#tlLine').innerHTML = (ghost && tlGhost.slot === 0 ? ghostHTML : '') + slot(0) + L.map((c, i) =>
+    tlCardHTML(c, 'line', TLG.last && TLG.last.ok && TLG.last.id === c.id ? 'new' : '', `data-id="${c.id}"`)
+    + (ghost && tlGhost.slot === i + 1 ? ghostHTML : '') + slot(i + 1)).join('');
   tlGhost = null;
   $('#tlInfo').innerHTML = play
-    ? `<span class="tlround">Runde ${TLG.round}/${TLG.rounds}</span><span class="dot" style="background:${p.color}"></span><b>${esc(p.name)}s tur</b> · ${sel ? 'tryk på ＋ der, hvor kortet hører til' : 'vælg et af dine kort'}`
+    ? `<b>${esc(p.name)}s tur</b> · ${sel ? 'tryk på ＋ der, hvor kortet hører til' : 'vælg et af dine kort'}`
     : 'Spillet er slut';
-  $('#tlHand').innerHTML = play ? p.hand.map((id, i) => { const c = tlById(id); return `<button class="tlcard hand ${TLG.sel === i ? 'sel' : ''}" data-i="${i}">${c.img ? `<img class="tlimg" src="${esc(c.img)}" alt="">` : ''}<div class="tly">?</div><div class="tlt">${esc(c.t)}</div></button>`; }).join('') : '';
+  $('#tlBar').textContent = `Runde ${TLG.round}/${TLG.rounds} · ${TLG.deck.length} kort i bunken`;
+  $('#tlHandLbl').innerHTML = play ? `${esc(p.name)}s<br>hånd<small>Tryk igen for at se kortet større</small>` : '';
+  $('#tlHand').innerHTML = play ? p.hand.map((id, i) => tlCardHTML(tlById(id), 'hand', `hand ${TLG.sel === i ? 'sel' : ''}`, `data-i="${i}"`)).join('') : '';
+  const most = Math.max(4, ...TLG.players.map(pl => pl.hand.length));
   $('#tlPlayers').innerHTML = TLG.players.map((pl, i) => `<div class="pcard ${i === TLG.turn && play ? 'cur' : ''} ${play && pl.hand.length === 1 ? 'close' : ''}">
       <span class="dot" style="background:${pl.color}"></span><span class="nm">${esc(pl.name)}</span>
-      <span class="kstat">${pl.hand.length === 1 ? 'sidste kort!' : pl.hand.length + ' kort'}</span><b class="kscore">${pl.pts}</b></div>`).join('')
-    + `<p class="hint">Tal = vundne runder · ${TLG.deck.length} kort i bunken</p>`;
-  document.querySelectorAll('#tlHand .tlcard').forEach(b => b.onclick = () => { TLG.sel = TLG.sel === +b.dataset.i ? null : +b.dataset.i; tlSave(); tlRender(); });
+      <span class="kstat">${pl.hand.length === 1 ? 'Sidste kort!' : pl.hand.length + ' kort tilbage'}</span><b class="kscore">${pl.pts}</b>
+      <div class="tlcards" style="--n:${most}">${Array.from({ length: most }, (_, k) => `<i class="${k < pl.hand.length ? 'on' : ''}"></i>`).join('')}</div></div>`).join('')
+    + `<p class="hint">Tal = vundne runder. Tryk på et kort på tidslinjen for at se det større.</p>`;
+  document.querySelectorAll('#tlHand .tlcard').forEach(b => b.onclick = e => {
+    const i = +b.dataset.i;
+    if (TLG.sel === i || e.target.closest('.tlz')) return tlZoom(tlById(p.hand[i]), i);
+    TLG.sel = i; tlSave(); tlRender();
+  });
+  document.querySelectorAll('#tlLine .tlcard[data-id]').forEach(b => b.onclick = () => tlZoom(tlById(b.dataset.id)));
   document.querySelectorAll('.tlslot').forEach(b => b.onclick = () => tlPlace(+b.dataset.s));
   tlOrient();
   const nw = document.querySelector('#tlLine .tlcard.new');

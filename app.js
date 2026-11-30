@@ -157,7 +157,7 @@ function bindSetup(box, sets, st, draw) {
   box.querySelectorAll('[data-flip] button').forEach(b => b.onclick = () => { st.flip = b.dataset.f === '1'; draw(); });
 }
 // vend-skærm-knap til spillenes panel: viser og skifter til/fra undervejs
-const flipLabel = on => `⟲ Vend skærm: ${on ? 'til' : 'fra'}`;
+function setFlipBtn(b, on) { if (!b) return; b.innerHTML = `⟲ Vend<span class="gl"> skærm</span>: ${on ? 'til' : 'fra'}`; b.classList.toggle('on', on); }
 // skift skærm: skjul alle andre
 const SCREEN_GAME = { '#setup': 'sj', '#game': 'sj', '#krSetup': 'kr', '#kransen': 'kr', '#tlSetup': 'tl', '#tidslinje': 'tl' };
 function showScreen(sel) {
@@ -182,7 +182,33 @@ function renderHome() {
     $('#' + g + 'Resume').classList.toggle('hidden', !status[g]);
     $('#' + g + 'Status').classList.toggle('hidden', !status[g]);
     $('#' + g + 'Status').textContent = status[g] || '';
+    $('#' + g + (g === 'sj' ? 'Go' : 'GoBtn')).textContent = status[g] ? 'Nyt spil' : 'Spil';
   });
+  homeArt();
+}
+// små illustrationer af de tre spil på forsiden (tegnes én gang)
+function homeArt() {
+  const box = $('#artSj'); if (!box || box.firstChild) return;
+  const C = PALETTE.map(p => p.color), svg = b => `<svg viewBox="0 0 300 190" aria-hidden="true">${b}</svg>`;
+  let sj = '<circle cx="150" cy="95" r="70" fill="none" stroke="#1e2a46" stroke-width="2"/>';
+  for (let i = 0; i < 16; i++) {
+    const a = (-90 + i * 22.5) * Math.PI / 180, x = 150 + 70 * Math.cos(a), y = 95 + 70 * Math.sin(a), c = C[i % 6], st = i % 4 === 2;
+    sj += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${st ? 9 : 6}" fill="${st ? c : '#0b1120'}" stroke="${c}" stroke-width="2"/>`;
+  }
+  sj += '<text x="150" y="107" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="34" fill="#e8c06a">★</text>';
+  let kr = '<circle cx="150" cy="95" r="44" fill="none" stroke="#26355a" stroke-dasharray="3 5"/>';
+  [1, 1, 0, 2, 2, 1, 2, 2, 2, 2].forEach((st, i) => {
+    const a = (-90 + i * 36) * Math.PI / 180, x = 150 + 70 * Math.cos(a), y = 95 + 70 * Math.sin(a);
+    const col = st === 1 ? '#3fcb7a' : st === 0 ? '#ff5c7a' : '#26355a', bg = st === 1 ? '#123526' : st === 0 ? '#341622' : '#111a2e';
+    kr += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="14" fill="${bg}" stroke="${col}" stroke-width="1.5"/>`;
+  });
+  kr += '<text x="150" y="104" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="26" fill="#e8c06a">?</text>';
+  let tl = '<line x1="20" y1="95" x2="280" y2="95" stroke="#e8c06a" stroke-opacity=".6" stroke-width="2"/>';
+  [42, 96, 150, 204, 258].forEach((x, i) => {
+    tl += i === 2 ? `<rect x="${x - 22}" y="62" width="44" height="66" rx="9" fill="rgba(232,192,106,.08)" stroke="#e8c06a" stroke-dasharray="4 3"/><text x="${x}" y="102" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="20" fill="#e8c06a">?</text>`
+      : `<rect x="${x - 22}" y="62" width="44" height="66" rx="9" fill="#141d33" stroke="#26355a"/><rect x="${x - 13}" y="74" width="20" height="5" rx="2" fill="#c9d2e3"/><rect x="${x - 13}" y="84" width="10" height="2" fill="#e8c06a"/><rect x="${x - 13}" y="92" width="26" height="3" rx="1.5" fill="#4a5a80"/><rect x="${x - 13}" y="99" width="20" height="3" rx="1.5" fill="#4a5a80"/>`;
+  });
+  $('#artSj').innerHTML = svg(sj); $('#artKr').innerHTML = svg(kr); $('#artTl').innerHTML = svg(tl);
 }
 function goHome() { closeModal(); showScreen('#home'); renderHome(); }
 function renderSetup() {
@@ -246,19 +272,18 @@ function sector(r1, r2, a1, a2) {
 }
 function fieldColor(f) {
   if (f.type === 'crown') return 'url(#gold)';
-  if (f.type === 'again') return '#d8d2c0';
+  if (f.type === 'again') return '#26355a';
   return CATS[f.cat].color;
 }
 function buildBoard() {
   const svg = $('#board');
   const half = STEP / 2 * Math.PI / 180;
   let h = `<defs>
-    <radialGradient id="bgGrad" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#1d3366"/><stop offset="1" stop-color="#101d3b"/></radialGradient>
+    <radialGradient id="bgGrad" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#172341"/><stop offset="1" stop-color="#0b1120"/></radialGradient>
     <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc93"/><stop offset="1" stop-color="#b98d35"/></linearGradient>
   </defs>
-  <circle cx="500" cy="500" r="498" fill="#0b1328"/>
-  <circle cx="500" cy="500" r="345" fill="url(#bgGrad)" stroke="#e8c06a" stroke-width="3"/>
-  <circle cx="500" cy="500" r="335" fill="none" stroke="#e8c06a" stroke-width="1" opacity=".5"/>`;
+  <circle cx="500" cy="500" r="345" fill="url(#bgGrad)" stroke="#e8c06a" stroke-width="2" opacity=".9"/>
+  <circle cx="500" cy="500" r="300" fill="none" stroke="#26355a" stroke-width="2" stroke-dasharray="6 10"/>`;
   for (let i = 0; i < N; i++) {
     const f = FIELDS[i], a = ang(i);
     const big = f.type === 'star' || f.type === 'crown';
@@ -266,9 +291,9 @@ function buildBoard() {
     const g = big ? 0.004 : 0.012;
     h += `<path class="cell" data-i="${i}" d="${sector(r1, r2, a - half + g, a + half - g)}" fill="${fieldColor(f)}"/>`;
     const [lx, ly] = pt((r1 + r2) / 2, a);
-    if (f.type === 'star') h += `<text class="cell-lbl" x="${lx}" y="${ly}" font-size="44" fill="#fff" stroke="#0b1328" stroke-width="2">★</text>`;
+    if (f.type === 'star') h += `<text class="cell-lbl" x="${lx}" y="${ly}" font-size="44" fill="#fff" stroke="#0c1322" stroke-width="2">★</text>`;
     if (f.type === 'crown') h += `<text class="cell-lbl" x="${lx}" y="${ly}" font-size="44" fill="#3a2a05">♛</text>`;
-    if (f.type === 'again') h += `<text class="cell-lbl" x="${lx}" y="${ly}" font-size="34" fill="#4a4535">↻</text>`;
+    if (f.type === 'again') h += `<text class="cell-lbl" x="${lx}" y="${ly}" font-size="34" fill="#c9d2e3">↻</text>`;
   }
   h += `<g id="tokens"></g>`;
   svg.innerHTML = h;
@@ -312,7 +337,7 @@ function dieHTML(n, cls = '') {
 function sjOrient() {
   const p = S && S.players[S.current];
   document.body.classList.toggle('sjflip', !!S && !$('#game').classList.contains('hidden') && ((!!S.flip && !!p && p.side === 'up') !== !!S.flipX));
-  const b = document.getElementById('sjFlipBtn'); if (b && S) b.textContent = flipLabel(!!S.flip);
+  if (S) setFlipBtn(document.getElementById('sjFlipBtn'), !!S.flip);
 }
 function render() {
   setTimeout(sjOrient, 0);
@@ -338,10 +363,12 @@ function render() {
   $('#players').innerHTML = S.players.map((pl, i) => `
     <div class="pcard${i === S.current ? ' cur' : ''}">
       <svg class="tok" viewBox="-26 -26 52 52">${tokenSVG(pl)}</svg>
-      <div style="flex:1;min-width:0"><div class="nm">${esc(pl.name)}${(S.pending || []).includes(i) || (S.tie && S.tie.reached.includes(i)) ? ' <span class="badge ok">✓ klaret</span>' : inFinal(pl) ? ' <span class="badge">♛ finale</span>' : ''}</div>
-      <div class="stars">${CATS.map((c, k) => `<span class="${pl.stars[k] ? 'got' : ''}" style="--c:${c.color}" title="${c.name}">★</span>`).join('')}</div></div>
+      <span class="nm">${esc(pl.name)}${(S.pending || []).includes(i) || (S.tie && S.tie.reached.includes(i)) ? ' <span class="badge ok">✓ klaret</span>' : inFinal(pl) ? ' <span class="badge">♛ finale</span>' : ''}</span>
+      <span class="scount">${pl.stars.filter(Boolean).length}<small>/${NC}</small></span>
+      <div class="stars" style="--n:${NC}">${CATS.map((c, k) => `<span class="${pl.stars[k] ? 'got' : ''}" style="--c:${c.color}" title="${esc(c.name)}"></span>`).join('')}</div>
     </div>`).join('');
-  $('#legend').innerHTML = CATS.map((c, k) => `<div class="lg"><i style="background:${c.color}"></i><span>${esc(c.name)}</span></div>`).join('');
+  $('#legend').innerHTML = CATS.map(c => `<div class="lg"><i style="--c:${c.color}"></i><span>${esc(c.name)}</span></div>`).join('');
+  $('#sjBar').textContent = `${themeName(THEME)} · ${S.players.length} spillere`;
   $('#undoBtn').disabled = busy || !undoStack.length;
   document.querySelectorAll('#manualBtns button').forEach(b => b.disabled = busy || S.phase !== 'roll');
 }
@@ -561,7 +588,7 @@ function showPick() {
     <div class="mtext">${fin
       ? `<b>${esc(p.name)}</b> har alle stjerner. <b>Modspillerne</b> vælger kategorien til det afgørende spørgsmål.`
       : `<b>${esc(p.name)}</b> må selv vælge kategori.`}</div>
-    <div class="catgrid">${CATS.map((c, i) => `<button data-c="${i}" style="background:${c.color}">${c.name}</button>`).join('')}</div>
+    <div class="catgrid">${CATS.map((c, i) => `<button data-c="${i}" style="--c:${c.color}">${esc(c.name)}</button>`).join('')}</div>
   </div>`);
   document.querySelectorAll('.catgrid button').forEach(b => b.onclick = () => {
     snapshot(); ask(+b.dataset.c, fin ? 'final' : 'normal'); save(); render(); showQuestion();
@@ -597,7 +624,7 @@ function showQuestion() {
       <div class="qbtns"><button class="btn bad" id="noBtn">✗ Forkert</button><button class="btn ok" id="yesBtn">✓ Rigtigt</button></div>
       <div class="row center"><button class="btn link" id="swBtn">Brug app-spørgsmål i stedet</button></div>`;
   }
-  openModal(`<div class="qhead" style="background:${c.color}">${c.name}<span class="tag">${esc(p.name)}${tag ? ' · ' + tag : ''}</span></div>
+  openModal(`<div class="qhead" style="--c:${c.color}">${c.name}<span class="tag">${esc(p.name)}${tag ? ' · ' + tag : ''}</span></div>
     <div class="qbody">${prog}${body}</div>`);
   const on = (id, fn) => { const e = document.getElementById(id); if (e) e.onclick = fn; };
   on('revBtn', () => { S.q.revealed = true; save(); showQuestion(); });
@@ -643,8 +670,8 @@ function showReports(back) {
       <button class="btn primary" id="repGh" ${online ? '' : 'disabled'}>Send via GitHub</button>
       <button class="btn" id="repCopy">Kopiér som tekst</button>
       ${navigator.share ? '<button class="btn" id="repShare">Del…</button>' : ''}</div>
-      ${online ? '' : '<p class="hint" style="color:#6b6250">Ingen internetforbindelse – rapporterne bliver liggende, til der er net.</p>'}
-      <p class="hint" style="color:#6b6250">"Send via GitHub" åbner et udfyldt GitHub-issue i Quiz-repoet (kræver at du er logget ind på GitHub). Derfra kan spørgsmålene rettes for alle.</p>` : ''}
+      ${online ? '' : '<p class="hint">Ingen internetforbindelse – rapporterne bliver liggende, til der er net.</p>'}
+      <p class="hint">"Send via GitHub" åbner et udfyldt GitHub-issue i Quiz-repoet (kræver at du er logget ind på GitHub). Derfra kan spørgsmålene rettes for alle.</p>` : ''}
     <div class="replist">${flags.slice().reverse().map((f, i) => `<div class="rep ${f.sent ? 'sent' : ''}">
       <div><b>${esc(FLAG_REASONS.find(r => r[0] === f.reason)[1])}</b> · ${esc(themeName(f.theme))} / ${esc(f.cat)} ${f.sent ? '· sendt' : ''}</div>
       <div>${esc(f.q)} <i>→ ${esc(f.a)}</i></div>${f.note ? `<div>💬 ${esc(f.note)}</div>` : ''}

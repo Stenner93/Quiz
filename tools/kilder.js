@@ -36,6 +36,10 @@ Alle malerier er i public domain (kunstneren døde for mere end 70 år siden). G
 |---|---|---|---|---|
 ${paintings.map(row).join('\n')}
 
+## Skrifttyper
+
+Appen bruger [Inter](https://github.com/rsms/inter) og [Space Grotesk](https://github.com/floriankarsten/space-grotesk), begge under SIL Open Font License 1.1. Filerne ligger i \`fonts/\` (hentet via Fontsource) sammen med licensteksterne, så appen også virker offline.
+
 ## Ikon og kode
 
 Ikonet og appens kode er lavet til appen. Der er ikke valgt en åben licens for koden.

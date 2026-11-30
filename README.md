@@ -75,9 +75,11 @@ før, efter eller mellem kortene. Rigtigt: kortet bliver liggende. Forkert: kort
 der tømmer hånden, vinder runden (1 point; runden spilles færdig, så alle får lige mange ture). Efter hver runde tyndes tidslinjen
 ud – hvert andet kort fjernes, til der kun er 4 tilbage – og alle får nye kort. Man vælger 1–5 runder; flest point vinder.
 Samme årstal tæller som rigtigt; har begge kort en dato, gælder datoen.
+Alle kort har samme størrelse, også billedkort. Tryk på et kort på tidslinjen for at se det stort med årstal og billedkreditering;
+på hånden vælger første tryk kortet, og et tryk mere (eller på ⤢) viser det stort uden årstal.
 
 Alle tre spil kan vende skærmen mod den spiller, der har tur (⬇ her / ⬆ overfor vælges i den fælles spillerliste),
-og funktionen kan slås til og fra undervejs med knappen "⟲ Vend skærm" i spillets panel.
+og funktionen kan slås til og fra undervejs med knappen "⟲ Vend skærm" i spillets topbjælke.
 Kortene ligger i `kort/tidslinje.js` (begivenheder fra appens egne årstalsspørgsmål, rouletten, Danmarkshistoriens kanon og Wikidata), spillet i `tidslinje.js`.
 
 ## Quizisk Roulette – et andet spil i samme app (koden hedder stadig `kransen`)

@@ -137,7 +137,7 @@ function krOrient() {
   const p = KR.players[KR.turn];
   const up = (!!KR.flip && !!p && p.side === 'up') !== !!KR.flipX;
   document.body.classList.toggle('krflip', up);
-  $('#krFlipBtn').textContent = flipLabel(!!KR.flip);
+  setFlipBtn($('#krFlipBtn'), !!KR.flip);
 }
 // gratis gæt efter kortet: vis ét svar ad gangen uden point
 function krFreeAsk(i) {
@@ -201,9 +201,11 @@ function krRender() {
       <button class="btn kall" id="krAllAns">Vis alle svar</button>` : ''}`;
   $('#krPlayers').innerHTML = KR.players.map((pl, i) => `<div class="pcard ${i === KR.turn && KR.phase === 'play' ? 'cur' : ''} st-${pl.status}">
       <span class="dot" style="background:${pl.color}"></span><span class="nm">${esc(pl.name)}</span>
+      <span class="kstat">${pl.status === 'out' ? 'Ude af runden' : pl.status === 'pass' ? 'Har passet' : ''}</span>
       <span class="kround">${pl.round ? '+' + pl.round : ''}</span>
-      <span class="kstat">${pl.status === 'out' ? 'ude' : pl.status === 'pass' ? 'passet' : ''}</span>
-      <b class="kscore">${pl.score}</b></div>`).join('') + `<p class="hint">Spil til ${KR.target} point</p>`;
+      <b class="kscore">${pl.score}</b>
+      <div class="pbar"><i style="width:${Math.min(100, Math.round(pl.score / KR.target * 100))}%"></i></div></div>`).join('');
+  $('#krBar').textContent = `${setName} · kort ${KR.n} · spil til ${KR.target} point`;
   $('#krPass').disabled = false;
   $('#krPass').textContent = KR.phase === 'play' ? `Pas – ${p.name} gemmer ${p.round} point` : KR.phase === 'over' ? 'Se resultatet' : 'Næste kort →';
   document.querySelectorAll('.kitem').forEach(b => b.onclick = () => KR.phase === 'play' ? krAsk(+b.dataset.i) : krFreeAsk(+b.dataset.i));
