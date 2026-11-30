@@ -2,14 +2,13 @@
 /* =========================================================
    TIDSLINJE – placer begivenheder i den rigtige rækkefølge.
    Kort ligger i kort/tidslinje.js som window.TL = [[sæt, begivenhed, tidspunkt], ...]
-   tidspunkt: årstal (negativt = f.Kr.) eller dato 'ÅÅÅÅ-MM-DD'.
+   tidspunkt: årstal (negativt = f.Kr.), dato 'ÅÅÅÅ-MM-DD' eller 'ca. ÅÅÅÅ'. I spillet tæller og vises kun året.
    Regler: hver spiller har en hånd af kort. På sin tur lægger man et kort ind i tidslinjen.
    Rigtigt = kortet bliver liggende. Forkert = kortet smides væk, og man trækker et nyt.
    Først til at tømme hånden vinder (runden spilles færdig; står flere lige, går de videre i omspil).
    ========================================================= */
 const K_TL = 'tl_game', K_TLSET = 'tl_settings';
 let TLG = null, tlUndo = [], tlGhost = null;   // tlGhost: forkert kort, der kort vises på sin rigtige plads
-const TL_MON = ['januar', 'februar', 'marts', 'april', 'maj', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'december'];
 
 // kortene bygges én gang; opslag sker via et register (hurtigt, også med mange kort)
 let TL_CACHE = null, TL_MAP = null;
@@ -29,18 +28,12 @@ const TL_SETS = () => {
     .concat([{ id: 'kunst', name: 'Billeder: kunst og bygværker' }]);
   return base.map(s => ({ ...s, n: all.filter(c => c.set === s.id).length })).filter(s => s.n > 0);
 };
-// tidspunkt -> [år, måned, dag]  (måned/dag = 0, når kun året kendes)
-const tlKey = w => typeof w === 'string' ? (w.startsWith('ca.') ? [parseInt(w.slice(3)), 0, 0] : w.split('-').map(Number)) : [w, 0, 0];
-function tlCmp(a, b) {
-  const x = tlKey(a.w), y = tlKey(b.w);
-  if (x[0] !== y[0]) return x[0] - y[0];
-  if (!x[1] || !y[1]) return 0;                       // samme år og mindst ét kort uden dato: tæller som samtidigt
-  return x[1] !== y[1] ? x[1] - y[1] : x[2] - y[2];
-}
+// tidspunkt -> år. Datoer i data bruges kun for året: samme år tæller altid som samtidigt
+const tlYear = w => typeof w === 'string' ? parseInt(w.startsWith('ca.') ? w.slice(3) : w, 10) : w;
+const tlCmp = (a, b) => tlYear(a.w) - tlYear(b.w);
 function tlFmt(w) {
-  if (typeof w === 'string' && w.startsWith('ca.')) return 'ca. ' + tlKey(w)[0];
-  if (typeof w === 'string') { const [y, m, d] = tlKey(w); return `${d}. ${TL_MON[m - 1]} ${y}`; }
-  return w < 0 ? `${-w} f.Kr.` : String(w);
+  const y = tlYear(w);
+  return (typeof w === 'string' && w.startsWith('ca.') ? 'ca. ' : '') + (y < 0 ? `${-y} f.Kr.` : String(y));
 }
 const tlSave = () => store.set(K_TL, TLG);
 const tlSnap = () => { tlUndo.push(JSON.stringify(TLG)); if (tlUndo.length > 60) tlUndo.shift(); };
@@ -294,7 +287,7 @@ function tlRules() {
       <li>På sin tur vælger man et af sine kort og lægger det ind i tidslinjen: før, efter eller mellem de kort, der ligger der.</li>
       <li><b>Rigtigt:</b> kortet vendes og bliver liggende – tidslinjen bliver længere og sværere.</li>
       <li><b>Forkert:</b> kortet smides væk, man ser det rigtige årstal og trækker et nyt kort.</li>
-      <li>Har to begivenheder samme årstal, er begge placeringer rigtige. Står der en dato på begge kort, gælder datoen.</li>
+      <li>Har to begivenheder samme årstal, er begge placeringer rigtige.</li>
       <li>Den første, der tømmer sin hånd, vinder runden og får 1 point – men runden spilles færdig, så alle får lige mange ture. Tømmer flere hånden i samme runde, får de alle 1 point.</li>
       <li>Efter hver runde tyndes tidslinjen ud: hvert andet kort fjernes, til der kun er 4 tilbage. Alle får nye kort, og næste spiller starter den nye runde.</li>
       <li>I vælger antal runder ved start. Flest point efter sidste runde vinder; står det lige, vinder den med flest rigtigt placerede kort.</li>

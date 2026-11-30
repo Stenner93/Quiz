@@ -74,7 +74,7 @@ Tidslinjen starter med 4 begivenheder. Hver spiller får 3–6 begivenheder uden
 før, efter eller mellem kortene. Rigtigt: kortet bliver liggende. Forkert: kortet smides væk, og man trækker et nyt. Den første,
 der tømmer hånden, vinder runden (1 point; runden spilles færdig, så alle får lige mange ture). Efter hver runde tyndes tidslinjen
 ud – hvert andet kort fjernes, til der kun er 4 tilbage – og alle får nye kort. Man vælger 1–5 runder; flest point vinder.
-Samme årstal tæller som rigtigt; har begge kort en dato, gælder datoen.
+Kortene viser kun årstal, og samme årstal tæller altid som rigtigt.
 Alle kort har samme størrelse, også billedkort. Tryk på et kort på tidslinjen for at se det stort med årstal og billedkreditering;
 på hånden (samme slags kort, men uden årstal) vælger første tryk kortet, og et tryk mere (eller på ⤢) viser det stort.
 
