@@ -76,7 +76,7 @@ der tømmer hånden, vinder runden (1 point; runden spilles færdig, så alle f�
 ud – hvert andet kort fjernes, til der kun er 4 tilbage – og alle får nye kort. Man vælger 1–5 runder; flest point vinder.
 Samme årstal tæller som rigtigt; har begge kort en dato, gælder datoen.
 Alle kort har samme størrelse, også billedkort. Tryk på et kort på tidslinjen for at se det stort med årstal og billedkreditering;
-på hånden vælger første tryk kortet, og et tryk mere (eller på ⤢) viser det stort uden årstal.
+på hånden (samme slags kort, men uden årstal) vælger første tryk kortet, og et tryk mere (eller på ⤢) viser det stort.
 
 Alle tre spil kan vende skærmen mod den spiller, der har tur (⬇ her / ⬆ overfor vælges i den fælles spillerliste),
 og funktionen kan slås til og fra undervejs med knappen "⟲ Vend skærm" i spillets topbjælke.

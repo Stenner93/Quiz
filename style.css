@@ -320,16 +320,16 @@ details.adv[open] summary{margin-bottom:14px}
 .tlhandwrap{display:flex;align-items:center;gap:12px}
 .tlhandwrap .eyebrow{width:74px;flex:none;line-height:1.5}
 .tlhandwrap .eyebrow small{display:block;font-family:var(--fb);letter-spacing:0;text-transform:none;font-size:11px;color:var(--dim);margin-top:6px;line-height:1.3}
-#tlHand{flex:1;min-width:0;display:flex;gap:10px}
-#tlHand .tlcard{--tlh:100px;flex:1 1 0;width:auto;min-width:0;max-width:240px;flex-direction:row;align-items:stretch;justify-content:flex-start;cursor:pointer;background:rgba(255,255,255,.02);border-color:var(--line);box-shadow:none;transition:transform .15s}
-#tlHand .tlcard .tlpic{height:auto;width:76px}
-#tlHand .tlcard .tlpic::after{display:none}
-#tlHand .tlcard .tlx{flex:1;padding:10px 12px;justify-content:space-between}
-#tlHand .tlcard .tlt{order:-1;font-size:13.5px;font-weight:500;color:var(--txt);-webkit-line-clamp:3}
-#tlHand .tlcard .tly{font-size:11px;letter-spacing:.2em;color:var(--dim);font-weight:600}
-#tlHand .tlcard .tly::after{display:none}
-#tlHand .tlcard.sel{background:var(--raised);border-color:rgba(232,192,106,.7);transform:translateY(-8px);box-shadow:0 12px 26px rgba(232,192,106,.12)}
-#tlHand .tlcard.sel .tly{color:var(--gold)}
+/* kort på hånden: samme udseende som kortene på tidslinjen, men uden årstal og lidt mindre */
+#tlHand{flex:1;min-width:0;display:flex;gap:12px;justify-content:center;padding-top:10px}
+#tlHand .tlcard{--tlw:128px;--tlh:150px;cursor:pointer;transition:transform .15s,border-color .15s;box-shadow:0 10px 22px rgba(0,0,0,.3)}
+#tlHand .tlcard .tlx{padding:12px}
+#tlHand .tlcard.pic .tlx{padding:8px 12px 10px}
+#tlHand .tlcard .tlt{font-size:14.5px;font-weight:500;line-height:1.3;color:var(--txt);-webkit-line-clamp:5;hyphens:manual;-webkit-hyphens:manual}
+#tlHand .tlcard.pic .tlt{font-size:13.5px;-webkit-line-clamp:3}
+#tlHand .tlcard .tlt::before{content:"";display:block;width:22px;height:2px;background:var(--line3);margin-bottom:8px}
+#tlHand .tlcard.sel{border-color:rgba(232,192,106,.8);transform:translateY(-10px);box-shadow:0 14px 30px rgba(232,192,106,.16)}
+#tlHand .tlcard.sel .tlt::before{background:var(--gold)}
 #tlPlayers{display:flex;flex-direction:column;gap:12px;margin-top:6px}
 #tlPlayers .pcard{flex-wrap:wrap;row-gap:10px}
 #tlPlayers .pcard.close{border-color:rgba(255,92,122,.4);background:rgba(255,92,122,.04)}
@@ -349,8 +349,9 @@ details.adv[open] summary{margin-bottom:14px}
 @media (orientation:portrait){
   .tlhandwrap{flex-direction:column;align-items:stretch}
   .tlhandwrap .eyebrow{width:auto}
-  #tlHand{display:grid;grid-template-columns:1fr 1fr}
-  #tlHand .tlcard{max-width:none}
+  #tlHand{display:grid;grid-template-columns:1fr 1fr;padding-top:0}
+  #tlHand .tlcard{width:auto;--tlh:132px}
+  #tlHand .tlcard.sel{transform:none}
   #tlPlayers{display:grid;grid-template-columns:1fr 1fr}
 }
 @media (max-width:560px){ .tlcard{--tlw:118px;--tlh:156px} .tlcard .tly{font-size:24px} }

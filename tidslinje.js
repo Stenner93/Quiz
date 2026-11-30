@@ -212,7 +212,7 @@ function tlOrient() {
 function tlCardHTML(c, mode, extra = '', attrs = '') {
   const pic = c.img ? `<div class="tlpic"><img class="tlimg" src="${esc(c.img)}" alt=""><span class="tlz" aria-hidden="true">⤢</span></div>` : '';
   const tag = mode === 'hand' ? 'button' : 'div';
-  return `<${tag} class="tlcard ${c.img ? 'pic' : ''} ${extra}" ${attrs}>${pic}<div class="tlx"><div class="tly">${mode === 'hand' ? 'Årstal ?' : esc(tlFmt(c.w))}</div><div class="tlt">${esc(c.t)}</div></div></${tag}>`;
+  return `<${tag} class="tlcard ${c.img ? 'pic' : ''} ${extra}" ${attrs}>${pic}<div class="tlx">${mode === 'hand' ? '' : `<div class="tly">${esc(tlFmt(c.w))}</div>`}<div class="tlt">${esc(c.t)}</div></div></${tag}>`;
 }
 // kreditering af billedet (samme billeder som i rouletten); vises kun med årstal, da malerkrediteringen afslører året
 let TL_CRED = null;
