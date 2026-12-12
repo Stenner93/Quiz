@@ -80,6 +80,16 @@ window.ASOF = {
     "Hvilken amerikansk delstat har flest indbyggere?",
     "Hvilket land har flest muslimske indbyggere?",
     "I hvilket land ligger verdens ældste stadig aktive rumbase, Bajkonur?",
-    "Sandt eller falsk: Det japanske Shinkansen-tog har slået det franske TGV's hastighedsrekord for eltog."
+    "Sandt eller falsk: Det japanske Shinkansen-tog har slået det franske TGV's hastighedsrekord for eltog.",
+    "Hvad hedder katten, der siden 2011 har haft titlen \"Chief Mouser\" i Downing Street?",
+    "Hvem er Englands topscorer på herrelandsholdet gennem tiden?",
+    "Hvilken spansk træner har vundet Premier League seks gange med Manchester City?",
+    "Hvor mange indbyggere har Greater London omtrent?",
+    "Hvor mange indbyggere har England omtrent?",
+    "Hvad er Storbritanniens største supermarkedskæde?",
+    "Hvem har scoret flest mål i Premier Leagues historie?",
+    "Hvilken dartspiller har vundet flest VM-titler (16)?",
+    "Hvilken engelsk snookerspiller med øgenavnet \"The Rocket\" har vundet VM syv gange?",
+    "Hvilken musical er den længst kørende i West End (premiere i London 1985)?"
   ],
 };
