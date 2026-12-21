@@ -22,7 +22,7 @@
       <img class="qlogo-img" src="icons/icon.svg" alt="" aria-hidden="true">
       <div>
         <h1>Quiz app</h1>
-        <p class="sub">Tre quizspil til hele bordet – 2–6 spillere eller hold</p>
+        <p class="sub">Fire quizspil til hele bordet – 2–6 spillere eller hold</p>
       </div>
     </header>
     <div class="tiles">
@@ -51,6 +51,15 @@
           <p>Læg begivenhederne i den rigtige rækkefølge. Først til at tømme hånden vinder.</p>
           <p class="tstatus hidden" id="tlStatus"></p>
           <div class="tbtns"><button class="btn tres hidden" id="tlResume">Fortsæt</button><button class="btn primary" id="tlGoBtn">Spil</button></div>
+        </div>
+      </div>
+      <div class="tile frame t-kg">
+        <div class="tart" id="artKg"></div>
+        <div class="tin">
+          <h2>Kort &amp; godt</h2>
+          <p>Hvad er det – og hvor ligger det? Sæt cirklen på kortet, og spil om quizpoint. Danmark eller Vesteuropa.</p>
+          <p class="tstatus hidden" id="kgStatus"></p>
+          <div class="tbtns"><button class="btn tres hidden" id="kgResume">Fortsæt</button><button class="btn primary" id="kgGoBtn">Spil</button></div>
         </div>
       </div>
     </div>
@@ -192,6 +201,31 @@
   </div>
 </section>
 
+<!-- ============ KORT & GODT: OPSÆTNING ============ -->
+<section id="kgSetup" class="screen hidden">
+  <div class="setup-inner">
+    <header class="pagehead"><button class="btn back" data-home>←</button><h1><span class="ph-ico">◎</span> Kort &amp; godt</h1></header>
+    <div id="kgSetupBody"></div>
+  </div>
+</section>
+
+<!-- ============ KORT & GODT ============ -->
+<section id="kortgodt" class="screen gscreen hidden">
+  <header class="gbar">
+    <button id="kgMenu" class="gb">☰ Menu</button>
+    <span class="gtitle">Kort &amp; godt</span><span class="ginfo" id="kgBar"></span>
+    <div class="gbtns"><button id="kgUndoBtn" class="gb">↶ Fortryd</button><button id="kgRulesBtn" class="gb">Regler</button><button id="kgTimer" class="gb">⏳</button></div>
+  </header>
+  <div class="gbody">
+    <div id="kgMapWrap" class="frame"></div>
+    <aside id="kgPanel" class="gpanel">
+      <div id="kgTurn" class="kgturn"></div>
+      <div class="eyebrow">Stillingen</div>
+      <div id="kgPlayers"></div>
+    </aside>
+  </div>
+</section>
+
 <div id="modal" class="hidden"><div id="mbox"></div></div>
 <div id="dialog" class="hidden"><div id="dbox"></div></div>
 
@@ -216,10 +250,13 @@
 <script src="kort/lande-former.js"></script>
 <script src="kort/lande.js"></script>
 <script src="kort/billeder.js"></script>
+<script src="kort/kortgodt.js"></script>
+<script src="kort/kortgodt-kort.js"></script>
 <script src="tidsmaerker.js"></script>
 <script src="app.js"></script>
 <script src="kransen.js"></script>
 <script src="kort/tidslinje.js"></script>
 <script src="tidslinje.js"></script>
+<script src="kortgodt.js"></script>
 </body>
 </html>

@@ -63,16 +63,38 @@ const tlText = new Map();
   tlText.set(k, y);
 });
 
-// 5) billeder: alle filer skal have kreditering i tools/billedkilder.json
-const credits = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, 'billedkilder.json'), 'utf8')).map(x => x.fil));
-fs.readdirSync(path.join(root, 'billeder')).forEach(f => { if (!credits.has('billeder/' + f)) err(`billeder/${f}: mangler kreditering i tools/billedkilder.json`); });
+// 5) Kort & godt: hvert sted skal have 3 spørgsmål, et foto og en plads på kortet
+const kgIds = new Set();
+for (const v of ['dk', 'eu']) {
+  const list = (W.KG || {})[v] || [], M = (W.KG_MAPS || {})[v];
+  if (!list.length) err(`kort & godt: ingen steder i ${v}`);
+  if (!M) { err(`kort & godt: kortet ${v} mangler – kør node tools/byg-kortgodt.mjs`); continue; }
+  list.forEach(p => {
+    const [id, n, by, lon, lat, cr, ...qs] = p, nm = `kort & godt ${v}/${id}`;
+    if (kgIds.has(id)) err(`${nm}: id bruges to gange`); kgIds.add(id);
+    if (!n || !by || !cr) err(`${nm}: mangler navn, sted eller fotokreditering`);
+    if (!(Math.abs(lon) <= 180 && Math.abs(lat) <= 90)) err(`${nm}: ugyldige koordinater`);
+    if (!M.pos[id]) err(`${nm}: mangler på kortet – kør node tools/byg-kortgodt.mjs`);
+    if (!exists(`billeder/kg/${id}.jpg`)) err(`${nm}: billeder/kg/${id}.jpg findes ikke`);
+    if (qs.length !== 3) err(`${nm}: ${qs.length} spørgsmål (skal være 3)`);
+    qs.forEach((q, i) => {
+      if (!Array.isArray(q) || q.length !== 4 || q.some(x => !String(x).trim())) err(`${nm} spørgsmål ${'abc'[i]}: skal være [spørgsmål, rigtigt, forkert, forkert]`);
+      else if (new Set(q.slice(1)).size !== 3) err(`${nm} spørgsmål ${'abc'[i]}: to ens svarmuligheder`);
+    });
+  });
+}
 
-// 6) genbyg afledte filer
+// 6) billeder: alle filer skal have kreditering i tools/billedkilder.json
+const credits = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, 'billedkilder.json'), 'utf8')).map(x => x.fil));
+const walk = d => fs.readdirSync(path.join(root, d), { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(d + '/' + e.name) : [d + '/' + e.name]);
+walk('billeder').forEach(f => { if (!credits.has(f)) err(`${f}: mangler kreditering i tools/billedkilder.json`); });
+
+// 7) genbyg afledte filer
 require('./byg-sw.js');
 require('./kilder.js');
 
 const n = x => (x || []).length;
-console.log(`Temaer: ${n(W.THEMES)} · roulettekort: ${n(W.KRANS)} · tidslinjekort: ${n(W.TL)} · tidsmærkater: ${Object.values(W.ASOF || {}).flat().length}`);
+console.log(`Temaer: ${n(W.THEMES)} · roulettekort: ${n(W.KRANS)} · tidslinjekort: ${n(W.TL)} · Kort & godt-steder: ${kgIds.size} · tidsmærkater: ${Object.values(W.ASOF || {}).flat().length}`);
 warns.forEach(w => console.log('ADVARSEL', w));
 errors.forEach(e => console.log('FEJL', e));
 console.log(errors.length ? `${errors.length} fejl` : 'Ingen fejl');

@@ -1,9 +1,10 @@
 # Quiz app
 
-Tre quizspil på dansk til 2–6 spillere eller hold, lavet til Android-tablets (virker også på telefon og computer):
-**Stjernejagt** (quiz-brætspil), **Quizisk Roulette** (10 svar i en krans) og **Tidslinje** (læg begivenheder i rækkefølge).
+Fire quizspil på dansk til 2–6 spillere eller hold, lavet til Android-tablets (virker også på telefon og computer):
+**Stjernejagt** (quiz-brætspil), **Quizisk Roulette** (10 svar i en krans), **Tidslinje** (læg begivenheder i rækkefølge)
+og **Kort & godt** (hvad er det, og hvor ligger det?).
 Kilder og licenser for spørgsmål, fotos og malerier står i [KILDER-OG-LICENSER.md](KILDER-OG-LICENSER.md).
-Forsiden viser de tre spil; hvert spil har sin egen side med spillere (fælles for alle spil), emner og indstillinger.
+Forsiden viser de fire spil; hvert spil har sin egen side med spillere (fælles for alle spil), emner og indstillinger.
 
 ## Stjernejagt
 Et quiz-brætspil på dansk til 2–6 spillere eller hold.
@@ -103,3 +104,18 @@ kan skærmen automatisk vende sig mod den, der har tur (vælges ved opsætningen
 - `node tests/spil.js` – browsertest (Playwright) af alle tre spil på telefon- og tabletstørrelse.
 - `node tools/dupcheck.js [tema]` – finder mulige dubletter i spørgsmålene.
 - `tidsmaerker.js` – spørgsmål, hvis svar kan ændre sig (vises med "pr. 2026"). Gennemgå listen én gang om året.
+
+## Kort & godt – hvad er det, og hvor ligger det?
+Et foto af et kendt sted vises. Spilleren, der har tur, siger stedets navn højt og sætter en cirkel på kortet, hvor stedet ligger
+(tryk for at sætte den, træk for at flytte den, knib eller + og − for at zoome). Svaret vises, og de andre spillere afgør, om navnet var rigtigt.
+Rigtigt navn og stedet inden for cirklen giver 1 point og en quiz med tre spørgsmål om stedet: a (1 point), b (2) og c (4).
+Efter hvert rigtigt svar vælger man at stoppe og beholde turens point eller fortsætte; et forkert svar koster alle turens point.
+"Ved det ikke" viser svaret med det samme – 0 point for stedet, men quizzen fortsætter. Først til 10, 20 eller 30 point vinder
+(runden spilles færdig; står flere lige, spilles der videre).
+- **To kort:** Danmark (89 steder, heraf 11 i Odense; Bornholm og Christiansø i en boks) og Vesteuropa (107 steder fra Portugal til Polen og fra Sicilien til Norge).
+- **Cirklens størrelse** vælges ved start: Danmark 8 / 12 / 18 km, Vesteuropa 50 / 80 / 120 km (radius).
+- **Timeglas** på 1 minut til placeringen og til hvert spørgsmål. Det slås til og fra når som helst med ⏳ – også midt i en tur – så spillet også kan spilles helt afslappet.
+- Svarmulighederne blandes hver gang, og steder, I ikke har set før, kommer først. Under Menu kan man springe et sted over (fx hvis fotoet afslører navnet).
+- Data: `kort/kortgodt.js` (steder, koordinater, spørgsmål og fotokreditering), `kortgodt.js` (spillet). Fotos i `billeder/kg/` (Wikimedia Commons, ca. 65 KB pr. foto, højst 860 px).
+- Kortene (`kort/kortgodt-kort.js`) er genereret fra Natural Earth: efter nye steder køres
+  `npm i --no-save --no-package-lock d3-geo@3.1.1 topojson-client@3.1.0 world-atlas@2.0.2` og `node tools/byg-kortgodt.mjs`, derefter `node tools/tjek.js`.

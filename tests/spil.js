@@ -76,6 +76,38 @@ const check = (ok, msg) => { console.log((ok ? '  ✓ ' : '  ✗ ') + msg); if (
     await p.evaluate(() => closeModal());
     const f1 = await p.textContent('#tlFlipBtn'); await p.click('#tlFlipBtn');
     check(f1 !== await p.textContent('#tlFlipBtn'), 'vend skærm kan slås til/fra undervejs');
+    await p.evaluate(() => { closeModal(); goHome(); });
+
+    // Kort & godt: spil til 10 point. Spiller 1 rammer og svarer rigtigt, spiller 2 rammer ved siden af
+    await p.click('#kgGoBtn'); await p.click('#kgTSeg button[data-v="10"]'); await p.click('#kgClSeg button[data-v="0"]');
+    await p.click('#kgGo'); await p.waitForTimeout(300);
+    check(await p.isVisible('#kortgodt') && await p.isVisible('#kgMap'), 'Kort & godt starter med kort og foto');
+    check(await p.evaluate(() => document.querySelector('#kgPhoto img').naturalWidth > 0), 'Kort & godt: fotoet indlæses');
+    // et tryk på kortet sætter cirklen
+    const box = await p.locator('#kgMap').boundingBox();
+    await p.mouse.click(box.x + box.width / 2, box.y + box.height / 2); await p.waitForTimeout(100);
+    check(await p.evaluate(() => !!KGG.guess && !!document.querySelector('.kgguess')), 'Kort & godt: tryk på kortet sætter cirklen');
+    const ts0 = await p.textContent('#kgTimer'); await p.click('#kgTimer');
+    check(ts0 !== await p.textContent('#kgTimer'), 'Kort & godt: timeglasset kan slås til/fra undervejs');
+    await p.click('#kgTimer');
+    let kgTurns = 0;
+    while (await p.evaluate(() => KGG.phase !== 'end') && kgTurns < 40) {
+      const me = await p.evaluate(() => KGG.turn);
+      // spiller 1 lægger cirklen præcist på stedet, spiller 2 langt væk
+      await p.evaluate(me => { const c = kgPlace(KGG.card); KGG.guess = me === 0 ? { x: c.x, y: c.y } : { x: c.x > 500 ? 30 : 970, y: 30 }; kgRender(); }, me);
+      await p.click('#kgPlace'); await p.click(me === 0 ? '#kgYes' : '#kgNo');
+      if (me === 0) {
+        for (let q = 0; q < 3; q++) {
+          await p.evaluate(() => kgAnswer(KGG.ord[KGG.qi].indexOf(0)));
+          if (q < 2) await p.click('#kgOn');
+        }
+      }
+      await p.click('#kgNextBtn'); kgTurns++;
+    }
+    check(await p.evaluate(() => KGG.phase === 'end' && KGG.winners[0] === 0 && KGG.players[0].pts === 16 && KGG.players[1].pts === 0), 'Kort & godt: rigtig vinder og point (1+1+2+4 pr. tur)');
+    await p.evaluate(() => closeModal());
+    await p.evaluate(() => goHome());
+    check(await p.evaluate(() => !!document.querySelector('#artKg svg')), 'Kort & godt: illustration på forsiden');
     check(!errs.length, 'ingen JavaScript-fejl' + (errs.length ? ': ' + errs.join(' | ') : ''));
     await p.close();
   }

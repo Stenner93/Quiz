@@ -159,26 +159,28 @@ function bindSetup(box, sets, st, draw) {
 // vend-skærm-knap til spillenes panel: viser og skifter til/fra undervejs
 function setFlipBtn(b, on) { if (!b) return; b.innerHTML = `⟲ Vend<span class="gl"> skærm</span>: ${on ? 'til' : 'fra'}`; b.classList.toggle('on', on); }
 // skift skærm: skjul alle andre
-const SCREEN_GAME = { '#setup': 'sj', '#game': 'sj', '#krSetup': 'kr', '#kransen': 'kr', '#tlSetup': 'tl', '#tidslinje': 'tl' };
+const SCREEN_GAME = { '#setup': 'sj', '#game': 'sj', '#krSetup': 'kr', '#kransen': 'kr', '#tlSetup': 'tl', '#tidslinje': 'tl', '#kgSetup': 'kg', '#kortgodt': 'kg' };
 function showScreen(sel) {
   document.querySelectorAll('.screen').forEach(x => x.classList.add('hidden'));
-  document.body.classList.remove('g-sj', 'g-kr', 'g-tl'); if (SCREEN_GAME[sel]) document.body.classList.add('g-' + SCREEN_GAME[sel]);
+  document.body.classList.remove('g-sj', 'g-kr', 'g-tl', 'g-kg'); if (SCREEN_GAME[sel]) document.body.classList.add('g-' + SCREEN_GAME[sel]);
   $(sel).classList.remove('hidden'); $(sel).scrollTop = 0;
   if (sel !== '#kransen') document.body.classList.remove('krflip');
   if (sel !== '#tidslinje') document.body.classList.remove('tlflip');
   if (sel !== '#game') document.body.classList.remove('sjflip');
+  if (sel !== '#kortgodt' && typeof kgTimerStop === 'function') kgTimerStop();
 }
 // forsiden: "Fortsæt" og en kort status for hvert gemt spil
 function renderHome() {
   const get = k => { const g = store.get(k, null); return g && g.phase !== 'over' ? g : null; };
   const lead = (pl, val) => pl.slice().sort((a, b) => val(b) - val(a)).map(p => `${p.name} ${val(p)}`).join(' · ');
-  const sj = get(K_GAME), kr = get('kr_game'), tl = get('tl_game');
+  const sj = get(K_GAME), kr = get('kr_game'), tl = get('tl_game'), kgRaw = store.get('kg_game', null), kg = kgRaw && kgRaw.phase !== 'end' ? kgRaw : null;
   const status = {
     sj: sj && `Gemt spil: ${lead(sj.players, p => p.stars.filter(Boolean).length)} ★ · ${sj.players[sj.current].name}s tur`,
     kr: kr && `Gemt spil: ${lead(kr.players, p => p.score)} (til ${kr.target}) · kort ${kr.n}`,
     tl: tl && `Gemt spil: runde ${tl.round || 1}/${tl.rounds || 1} · ${lead(tl.players, p => p.pts || 0)} · ${tl.players[tl.turn].name}s tur`,
+    kg: kg && `Gemt spil: ${kg.v === 'eu' ? 'Vesteuropa' : 'Danmark'} · ${lead(kg.players, p => p.pts)} (til ${kg.target}) · ${kg.players[kg.turn].name}s tur`,
   };
-  ['sj', 'kr', 'tl'].forEach(g => {
+  ['sj', 'kr', 'tl', 'kg'].forEach(g => {
     $('#' + g + 'Resume').classList.toggle('hidden', !status[g]);
     $('#' + g + 'Status').classList.toggle('hidden', !status[g]);
     $('#' + g + 'Status').textContent = status[g] || '';
@@ -209,6 +211,12 @@ function homeArt() {
       : `<rect x="${x - 22}" y="62" width="44" height="66" rx="9" fill="#141d33" stroke="#26355a"/><rect x="${x - 13}" y="74" width="20" height="5" rx="2" fill="#c9d2e3"/><rect x="${x - 13}" y="84" width="10" height="2" fill="#e8c06a"/><rect x="${x - 13}" y="92" width="26" height="3" rx="1.5" fill="#4a5a80"/><rect x="${x - 13}" y="99" width="20" height="3" rx="1.5" fill="#4a5a80"/>`;
   });
   $('#artSj').innerHTML = svg(sj); $('#artKr').innerHTML = svg(kr); $('#artTl').innerHTML = svg(tl);
+  // Kort & godt: Danmarkskortet med en cirkel om Odense
+  const M = (window.KG_MAPS || {}).dk;
+  if (M) $('#artKg').innerHTML = `<svg viewBox="-150 -70 ${M.W + 300} ${M.H + 140}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    <path d="${M.home}" fill="#1b2846" stroke="#3a4f80" stroke-width="3"/><path d="${M.inset.d}" fill="#1b2846" stroke="#3a4f80" stroke-width="3"/>
+    <circle cx="470" cy="840" r="95" fill="rgba(232,192,106,.18)" stroke="#e8c06a" stroke-width="7"/><circle cx="470" cy="840" r="13" fill="#e8c06a"/>
+    <circle cx="484" cy="852" r="18" fill="#3fcb7a" stroke="#04140a" stroke-width="5"/></svg>`;
 }
 function goHome() { closeModal(); showScreen('#home'); renderHome(); }
 function renderSetup() {

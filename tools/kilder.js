@@ -3,10 +3,11 @@ const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
 const imgs = JSON.parse(fs.readFileSync(path.join(__dirname, 'billedkilder.json'), 'utf8'));
 const row = x => `| ${x.fil.replace('billeder/', '')} | ${x.titel.replace(/\|/g, '/')} | ${x.ophav.replace(/\|/g, '/')} | ${x.licens} | ${x.kilde ? `[link](${x.kilde})` : ''} |`;
-const photos = imgs.filter(x => !x.fil.includes('/mal_')), paintings = imgs.filter(x => x.fil.includes('/mal_'));
+const kg = imgs.filter(x => x.fil.startsWith('billeder/kg/')), rest = imgs.filter(x => !x.fil.startsWith('billeder/kg/'));
+const photos = rest.filter(x => !x.fil.includes('/mal_')), paintings = rest.filter(x => x.fil.includes('/mal_'));
 const md = `# Kilder og licenser
 
-Quiz app (Stjernejagt, Quizisk Roulette og Tidslinje) bygger på følgende kilder. Denne fil er genereret af \`tools/kilder.js\`.
+Quiz app (Stjernejagt, Quizisk Roulette, Tidslinje og Kort & godt) bygger på følgende kilder. Denne fil er genereret af \`tools/kilder.js\`.
 
 ## Spørgsmål og kort
 
@@ -17,6 +18,8 @@ Quiz app (Stjernejagt, Quizisk Roulette og Tidslinje) bygger på følgende kilde
 | Kort bygget af grupper af spørgsmål fra den almene quiz (\`kort/almquiz.js\`) | Delvist Open Trivia Database | CC BY-SA 4.0 |
 | Data fra Wikidata (udvalgte årstal og billedvalg) | [Wikidata](https://www.wikidata.org) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Landesilhuetter (\`kort/lande-former.js\`) | [Natural Earth](https://www.naturalearthdata.com) via datasets/geo-countries | Public domain |
+| Kortene i Kort & godt (\`kort/kortgodt-kort.js\`) | [Natural Earth](https://www.naturalearthdata.com) via world-atlas | Public domain |
+| Stedernes koordinater i Kort & godt | Wikipedia / Wikidata | CC0 / CC BY-SA |
 
 Fakta i sig selv er ikke beskyttet af ophavsret; teksterne på lex.dk og Trap Danmark er ikke kopieret, men brugt som kilde til at efterprøve spørgsmålene.
 
@@ -36,6 +39,14 @@ Alle malerier er i public domain (kunstneren døde for mere end 70 år siden). G
 |---|---|---|---|---|
 ${paintings.map(row).join('\n')}
 
+## Kort & godt: fotos (${kg.length})
+
+Fotos fra [Wikimedia Commons](https://commons.wikimedia.org), mest hovedbilledet fra stedets Wikipedia-artikel. Fotograf og licens vises også i spillet ved hvert billede. Billederne er skaleret ned og komprimeret.
+
+| Fil | Sted og originalfil | Fotograf | Licens | Kilde |
+|---|---|---|---|---|
+${kg.map(row).join('\n')}
+
 ## Skrifttyper
 
 Appen bruger [Inter](https://github.com/rsms/inter) og [Space Grotesk](https://github.com/floriankarsten/space-grotesk), begge under SIL Open Font License 1.1. Filerne ligger i \`fonts/\` (hentet via Fontsource) sammen med licensteksterne, så appen også virker offline.
@@ -45,4 +56,4 @@ Appen bruger [Inter](https://github.com/rsms/inter) og [Space Grotesk](https://g
 Ikonet og appens kode er lavet til appen. Der er ikke valgt en åben licens for koden.
 `;
 fs.writeFileSync(path.join(root, 'KILDER-OG-LICENSER.md'), md);
-console.log('KILDER-OG-LICENSER.md:', photos.length, 'fotos,', paintings.length, 'malerier');
+console.log('KILDER-OG-LICENSER.md:', photos.length, 'fotos,', paintings.length, 'malerier,', kg.length, 'Kort & godt-fotos');
