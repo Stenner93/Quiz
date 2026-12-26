@@ -97,6 +97,17 @@ window.THEMES.push({
 
   [0, 'Hvilket nummer på Baker Street boede Sherlock Holmes i?', '221B', 1],
   [0, 'Hvilket kraftværk med fire skorstene er på forsiden af Pink Floyds album "Animals"?', 'Battersea Power Station', 3],
+  [0, 'Hvad hedder rummet i Churchill War Rooms, hvorfra Churchill talte krypteret i telefon med Roosevelt?', 'Transatlantic Telephone Room', 3],
+  [0, 'Hvilket rum i Churchill War Rooms blev efterladt, som det var, da lyset blev slukket i august 1945?', 'Map Room (kortrummet)', 3],
+  [0, 'Under hvilken bygning i Whitehall ligger Churchill War Rooms?', 'Finansministeriet (Treasury)', 3],
+  [0, 'Hvad hedder den middelalderlige hal fra 1097, der overlevede parlamentsbranden i 1834?', 'Westminster Hall', 2],
+  [0, 'Hvem får lukket døren til Underhuset for næsen og må banke tre gange ved parlamentets åbning?', 'Black Rod', 3],
+  [0, 'Hvad ransager vagter traditionelt før parlamentets åbning, til minde om Krudtsammensværgelsen?', 'Kældrene under parlamentet', 2],
+  [0, 'Hvor mange medlemmer har Underhuset?', '650', 2],
+  [0, 'Hvad siges afstanden mellem regeringens og oppositionens bænke i Underhuset at svare til?', 'To sværdlængder', 3],
+  [0, 'Hvad hedder den uldsæk, som Overhusets formand sidder på?', 'The Woolsack', 3],
+  [0, 'Hvad betyder det, når lyset i toppen af Elizabeth Tower er tændt?', 'At Underhuset holder møde efter mørkets frembrud', 3],
+  [0, 'Hvad hedder krigsmindesmærket i Whitehall, hvor monarken lægger krans på Remembrance Sunday?', 'The Cenotaph', 2],
 
   // ---------- 1 HISTORIE & KONGEHUS ----------
   [1, 'Hvilken angelsaksisk konge faldt ved Hastings i 1066?', 'Harald Godwinson (Harold II)', 2],
@@ -187,6 +198,15 @@ window.THEMES.push({
 
   [1, 'I hvilken gade startede den store brand i London i 1666?', 'Pudding Lane (i et bageri)', 2],
   [1, 'Mod hvilket land udkæmpede Storbritannien Falklandskrigen i 1982?', 'Argentina', 1],
+  [1, 'Hvilket land havde allerede knækket Enigma før krigen og delte sin viden med briterne i 1939?', 'Polen', 2],
+  [1, 'Hvad hed de elektromekaniske maskiner, Alan Turing designede på Bletchley Park til at finde Enigmas indstillinger?', 'Bomber ("bombes")', 3],
+  [1, 'Hvilken tysk krypteringsmaskine til overkommandoen blev computeren Colossus bygget til at knække?', 'Lorenz-maskinen (kodenavn "Tunny")', 3],
+  [1, 'Hvad var kodenavnet for de efterretninger, kodeknækkerne på Bletchley Park leverede?', 'Ultra', 3],
+  [1, 'Hvordan fandt man under krigen nogle af kodeknækkerne til Bletchley Park?', 'Gennem en krydsogtværskonkurrence i The Daily Telegraph', 3],
+  [1, 'Hvilket katastrofalt felttog i 1915 fik Churchill til at gå af som marineminister?', 'Gallipoli (angrebet gennem Dardanellerne)', 2],
+  [1, 'Hvad skete der for Churchill ved valget i juli 1945, kort efter sejren i Europa?', 'Han tabte stort til Labour og Clement Attlee', 2],
+  [1, 'På hvilket slot blev Winston Churchill født?', 'Blenheim Palace', 2],
+  [1, 'Hvilke partiskift foretog Churchill i sin karriere?', 'Fra de konservative til de liberale i 1904 og tilbage igen i 1924', 3],
 
   // ---------- 2 SPORT ----------
   [2, 'Hvilke to klubber har begge vundet 20 engelske mesterskaber (pr. 2025)?', 'Manchester United og Liverpool', 3],
@@ -449,6 +469,15 @@ window.THEMES.push({
   [4, 'Hvem skrev "Frankenstein" i 1818?', 'Mary Shelley', 2],
   [4, 'Hvem skrev "Fluernes herre"?', 'William Golding', 2],
   [4, 'Hvem skrev "1984" og "Kammerat Napoleon"?', 'George Orwell', 1],
+  [4, 'Hvilken læge og lærer fra Edinburgh var forbillede for Sherlock Holmes’ deduktionsmetode?', 'Joseph Bell', 3],
+  [4, 'I hvilket magasin gjorde Sherlock Holmes-novellerne ham berømt fra 1891?', 'The Strand Magazine', 3],
+  [4, 'Holmes’ deerstalker-hue nævnes aldrig ved navn i bøgerne – hvem gav ham den?', 'Illustratoren Sidney Paget', 3],
+  [4, 'Hvilket stof tager Holmes i begyndelsen af "De fires tegn" (The Sign of the Four), til Watsons store bekymring?', 'Kokain', 2],
+  [4, 'Hvad hedder Mycroft Holmes’ herreklub, hvor det er forbudt at tale?', 'The Diogenes Club', 3],
+  [4, 'Hvad hedder kvinden, som dr. Watson møder og gifter sig med efter "De fires tegn"?', 'Mary Morstan', 3],
+  [4, 'Hvad hedder Moriartys højre hånd, en tidligere oberst og storvildtjæger?', 'Oberst Sebastian Moran', 3],
+  [4, 'Hvilken kampsport siger Holmes, at han brugte til at overleve kampen ved Reichenbachfaldet?', '"Baritsu" (den virkelige kampsport hed bartitsu)', 3],
+  [4, 'Hvilken religiøs bevægelse brugte Arthur Conan Doyle sine sidste år på at fremme?', 'Spiritismen', 3],
 
   // ---------- 5 GEOGRAFI & HVERDAGSLIV ----------
   [5, 'Hvad er Storbritanniens længste flod?', 'Severn', 2],
