@@ -36,6 +36,7 @@ for (const [name, list] of [['questions.js', W.BUILTIN_QUESTIONS], ['questions_o
 Object.entries(W.ASOF || {}).forEach(([y, list]) => list.forEach(q => { if (!allQ.has(q)) warn(`tidsmaerker.js (${y}): spørgsmålet findes ikke længere: "${q}"`); }));
 
 // 3) Quizisk Roulette
+const TL_YEAR = new Map((W.TL || []).map(([, t, w]) => [String(t).toLowerCase().replace(/[^a-zæøå0-9]/g, ''), String(w).replace(/^(?:ca\. )?(-?\d+).*/, '$1')]));
 const exists = f => fs.existsSync(path.join(root, f));
 (W.KRANS || []).forEach(c => {
   const id = `${c.set}: ${c.q}`;
@@ -46,6 +47,15 @@ const exists = f => fs.existsSync(path.join(root, f));
   c.items.forEach(i => {
     if (i.img && !exists(i.img)) err(`roulette ${id}: billedet ${i.img} findes ikke`);
     if (i.shape && !(W.SHAPES || {})[i.shape]) err(`roulette ${id}: ukendt landeform ${i.shape}`);
+    // årti/århundrede: det præcise årstal i noten skal ligge i det årti/århundrede, svaret angiver
+    if (c.kind === 'Årti') {
+      const note = i.note || (/\(((?:ca\. )?\d{3,4}[^)]*)\)/.exec(i.credit || '') || [])[1];   // malerier: årstal fra krediteringen
+      const y = /(\d{3,4})/.exec(note || ''), d = /^(\d{3,4})/.exec(String(i.a));
+      if (!note) err(`roulette ${id} "${i.t}": mangler præcist årstal (3. værdi)`);
+      else if (y && d) { const span = /tallet/.test(i.a) ? 100 : 10; if (+y[1] < +d[1] || +y[1] >= +d[1] + span) err(`roulette ${id} "${i.t || i.img}": ${note} passer ikke med ${i.a}`); }
+      const tw = TL_YEAR && TL_YEAR.get(String(i.t).toLowerCase().replace(/[^a-zæøå0-9]/g, ''));
+      if (tw && y && i.note && !/–/.test(i.note) && String(tw) !== y[1]) err(`roulette ${id} "${i.t}": ${i.note}, men tidslinjen siger ${tw}`);
+    }
     if (!i.t && !i.img && !i.shape) err(`roulette ${id}: et felt uden tekst eller billede`);
   });
 });

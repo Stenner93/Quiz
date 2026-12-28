@@ -41,6 +41,9 @@ const check = (ok, msg) => { console.log((ok ? '  ✓ ' : '  ✗ ') + msg); if (
     check(await p.evaluate(() => KR.players.every(x => x.score === 0)), 'rouletten: pas giver ingen point');
     check(await p.evaluate(() => !document.getElementById('krFree') && document.querySelectorAll('.kitem .ka').length === KR.card.items.length), 'rouletten: de resterende svar vises automatisk, når alle har passet');
     await p.click('#krLook');
+    await p.click('.kitem >> nth=0'); check(await p.isVisible('#mbox .qans'), 'rouletten: et afsløret svar kan ses stort'); await p.evaluate(() => closeModal());
+    check(await p.evaluate(() => { const c = KRANS.find(k => k.kind === 'Årti' && k.items[0].t), d = KRANS.find(k => k.type === 'yn' && k.items[0].shape);
+      return /^\d{4}|ca\./.test(krNote(c, c.items[0])) && krNote(d, d.items[0]) === SHAPES[d.items[0].shape].n; }), 'rouletten: præcist årstal og landets navn vises i svaret');
     // tekst må ikke klippes i boblerne (alle kort)
     const clipped = await p.evaluate(() => {
       let bad = 0; const keep = KR.card;

@@ -1,7 +1,8 @@
 /* Kransen: almene kort. Format: Y = ja/nej-kort, O = åbne kort (svaret siges højt). */
 window.KRANS = window.KRANS || [];
-window.KY = (set, q, items) => window.KRANS.push({ set, q, type: 'yn', items: items.map(([t, a]) => ({ t, a: !!a })) });
-window.KO = (set, q, items) => window.KRANS.push({ set, q, type: 'open', items: items.map(([t, a]) => ({ t, a })) });
+// et svar kan have en 3. værdi: en præcisering, der vises sammen med svaret (fx det præcise årstal på et årti-kort)
+window.KY = (set, q, items) => window.KRANS.push({ set, q, type: 'yn', items: items.map(([t, a, note]) => note ? { t, a: !!a, note } : { t, a: !!a }) });
+window.KO = (set, q, items) => window.KRANS.push({ set, q, type: 'open', items: items.map(([t, a, note]) => note ? { t, a, note } : { t, a }) });
 (() => {
 const Y = (q, i) => window.KY('alm', q, i), O = (q, i) => window.KO('alm', q, i);
 O('Hvad er landets hovedstad?', [['Norge','Oslo'],['Sverige','Stockholm'],['Finland','Helsinki'],['Island','Reykjavik'],['Tyskland','Berlin'],['Polen','Warszawa'],['Spanien','Madrid'],['Portugal','Lissabon'],['Italien','Rom'],['Grækenland','Athen']]);

@@ -151,10 +151,20 @@ function krFreeAsk(i) {
     KR.free[i] = 1; krSave();
     const yn = c.type === 'yn';
     openModal(`<div class="qbody"><div class="mtext"><b>Gratis gæt</b> · ${esc(c.q)}</div>${faceA}
-      <div class="qans ${yn ? (it.a ? 'good' : 'wrong') : ''}"><b>Svar</b>${yn ? (it.a ? '✓ Sandt' : '✗ Falsk') : esc(String(it.a))}${it.note ? `<small> – ${esc(it.note)}</small>` : ''}</div>
+      <div class="qans ${yn ? (it.a ? 'good' : 'wrong') : ''}"><b>Svar</b>${yn ? (it.a ? '✓ Sandt' : '✗ Falsk') : esc(String(it.a))}${krNote(c, it) ? `<small> – ${esc(krNote(c, it))}</small>` : ''}</div>
       <div class="row center"><button class="btn primary big" id="krFOk">OK</button></div></div>`);
     $('#krFOk').onclick = () => { closeModal(); krRender(); if (!krLeft()) krShowEnd(); };
   };
+}
+// når kortet er slut: tryk på et svar for at se det stort med detaljer
+function krLook(i) {
+  const c = KR.card, it = c.items[i], r = KR.res[i], yn = c.type === 'yn';
+  if (!r && !KR.free[i] && !KR.revealAll) return krFreeAsk(i);
+  const note = krNote(c, it);
+  openModal(`<div class="qbody"><div class="mtext">${esc(c.q)}</div>${krFace(c, it, true)}
+    <div class="qans ${yn ? (it.a ? 'good' : 'wrong') : ''}"><b>Svar</b>${yn ? (it.a ? '✓ Sandt' : '✗ Falsk') : esc(String(it.a))}${note ? `<small> – ${esc(note)}</small>` : ''}</div>
+    ${r ? `<div class="mtext">Valgt af ${esc(KR.players[r.by].name)} – ${r.ok ? 'rigtigt' : 'forkert'}</div>` : ''}
+    <div class="row center"><button class="btn primary big" onclick="closeModal()">OK</button></div></div>`);
 }
 function krItemFace(it, big) {
   if (it.shape && window.SHAPES && SHAPES[it.shape]) {
@@ -167,6 +177,29 @@ function krItemFace(it, big) {
 // billede + kreditering; ved malerier vises krediteringen (maler og år) først sammen med svaret
 const krFace = (c, it, answered) => `<div class="kbig">${krItemFace(it, true)}</div>${it.credit && (answered || c.set !== 'malerier')
   ? `<div class="kcredit">${c.set === 'malerier' ? '' : 'Foto: '}${esc(it.credit)}</div>` : ''}`;
+// ekstra oplysning i svaret: kortets egen note, ellers hvad billedet/piktogrammet viser (land, sted, maleri – maler, år)
+let KR_PIC = null;
+function krNote(c, it) {
+  if (it.note) return it.note;
+  const ans = String(it.a).toLowerCase(), parts = [];
+  if (it.shape && window.SHAPES && SHAPES[it.shape]) parts.push(SHAPES[it.shape].n);
+  if (it.img) {
+    if (!KR_PIC) {
+      KR_PIC = {};
+      window.KRANS.forEach(k => k.type === 'open' && k.items.forEach(x => {
+        if (!x.img) return;
+        const e = KR_PIC[x.img] = KR_PIC[x.img] || {};
+        if (/^Hvad hedder|^Hvad er genstanden|^Hvem er/.test(k.q)) e.name = e.name || x.a;
+        else if (/^Hvem malede/.test(k.q)) e.by = x.a;
+        const y = /^(.+?) \(((?:ca\. )?\d{3,4}(?:[–-]\d{2,4})?)\)/.exec(x.credit || ''); if (y) { e.year = y[2]; if (k.set === 'malerier') e.by = e.by || y[1]; }
+      }));
+    }
+    const e = KR_PIC[it.img] || {}, name = e.name || (window.KR_NAVN || {})[it.img];
+    if (name) parts.push(name);
+    if (c.set === 'malerier') { if (e.by) parts.push(e.by); if (e.year) parts.push(e.year); }
+  }
+  return parts.filter(p => p.toLowerCase() !== ans && !ans.includes(p.toLowerCase())).join(', ');
+}
 const krAnsText = (card, it) => card.type === 'yn' ? (it.a ? '✓' : '✗') : String(it.a);
 // Kategori som i reglerne: Sandt/falsk, Nummer, Rækkefølge, Århundrede/årti, Farve eller Diverse
 const krKind = c => c.kind || (c.type === 'yn' ? 'Sandt/falsk'
@@ -190,7 +223,7 @@ function krRender() {
     const shown = end && (KR.free[i] || KR.revealAll);
     const showAns = r || shown;
     const cls = r ? (r.ok ? 'ok' : 'bad') : end ? (shown ? 'rest' : 'free') : '';
-    return `<button class="kitem ${cls}${big ? ' small' : ''} ${it.shape || it.img ? 'pic' : ''}" data-i="${i}" style="left:${x}%;top:${y}%" ${showAns ? 'disabled' : ''}>
+    return `<button class="kitem ${cls}${big ? ' small' : ''} ${it.shape || it.img ? 'pic' : ''}" data-i="${i}" style="left:${x}%;top:${y}%" ${showAns && !end ? 'disabled' : ''}>
       ${krItemFace(it)}${showAns ? `<span class="ka">${esc(krAnsText(c, it))}</span>` : ''}</button>`;
   }).join('');
   $('#krCenter').innerHTML = `<div class="kset">${esc(setName)} · kort ${KR.n}</div><div class="kkind k-${(c.kind || krKind(c)).replace(/[^a-zA-Z]/g, '')}">${esc(c.kind || krKind(c))}</div>
@@ -208,7 +241,7 @@ function krRender() {
   $('#krBar').textContent = `${setName} · kort ${KR.n} · spil til ${KR.target} point`;
   $('#krPass').disabled = false;
   $('#krPass').textContent = KR.phase === 'play' ? `Pas – ${p.name} gemmer ${p.round} point` : KR.phase === 'over' ? 'Se resultatet' : 'Næste kort →';
-  document.querySelectorAll('.kitem').forEach(b => b.onclick = () => KR.phase === 'play' ? krAsk(+b.dataset.i) : krFreeAsk(+b.dataset.i));
+  document.querySelectorAll('.kitem').forEach(b => b.onclick = () => KR.phase === 'play' ? krAsk(+b.dataset.i) : krLook(+b.dataset.i));
   const all = document.getElementById('krAllAns'); if (all) all.onclick = () => { KR.revealAll = true; krSave(); krRender(); };
   krOrient();
   krFit();
@@ -243,7 +276,7 @@ function krAsk(i) {
     $('#krYes').onclick = () => {
       const correct = !!it.a;
       openModal(`<div class="qbody"><div class="mtext"><b>${esc(p.name)}</b> · ${esc(c.q)}</div>${faceA}
-        <div class="qans ${correct ? 'good' : 'wrong'}"><b>Svar</b>${correct ? '✓ Sandt' : '✗ Falsk'}${it.note ? ` – ${esc(it.note)}` : ''}</div>
+        <div class="qans ${correct ? 'good' : 'wrong'}"><b>Svar</b>${correct ? '✓ Sandt' : '✗ Falsk'}${krNote(c, it) ? ` – ${esc(krNote(c, it))}` : ''}</div>
         <div class="mtitle">${correct ? '✓ Rigtigt! +1 point' : `✗ Forkert – ${esc(p.name)} mister kortets point og er ude`}</div>
         <div class="row center"><button class="btn primary big" id="krOk">Videre</button></div></div>`);
       $('#krOk').onclick = () => krJudge(i, correct);
@@ -255,7 +288,7 @@ function krAsk(i) {
       <div class="row center"><button class="btn link" id="krCancel">Fortryd valget</button>${flag}</div></div>`);
     $('#krRev').onclick = () => {
       openModal(`<div class="qbody"><div class="mtext"><b>${esc(p.name)}</b> · ${esc(c.q)}</div>${faceA}
-        <div class="qans"><b>Svar</b>${esc(String(it.a))}${it.note ? `<small> – ${esc(it.note)}</small>` : ''}</div>
+        <div class="qans"><b>Svar</b>${esc(String(it.a))}${krNote(c, it) ? `<small> – ${esc(krNote(c, it))}</small>` : ''}</div>
         <div class="qbtns"><button class="btn bad" id="krNo">✗ Forkert</button><button class="btn ok" id="krYes">✓ Rigtigt</button></div></div>`);
       $('#krYes').onclick = () => krJudge(i, true); $('#krNo').onclick = () => krJudge(i, false);
     };
@@ -309,7 +342,7 @@ function krRules() {
       <li>Forkert svar: man mister alle point fra dette kort og kan ikke svare mere på kortet. (Point fra tidligere kort beholder man.)</li>
       <li>Pas: man beholder kortets point, men kan ikke svare mere på kortet.</li>
       <li>Kortet slutter, når alle 10 svar er brugt, eller når alle har sagt pas eller er ude. Så lægges pointene sammen.</li>
-      <li>Når kortet er slut, vises de svar, ingen valgte, automatisk på kortet. Tryk så på "Næste kort".</li>
+      <li>Når kortet er slut, vises de svar, ingen valgte, automatisk på kortet. Tryk på et svar for at se det stort – fx med det præcise årstal eller landets navn. Tryk så på "Næste kort".</li>
       <li>Næste kort startes af spilleren efter den, der startede sidst. Standard er at spille til <b>30 point</b> – eller kortere (15–20) eller længere (40–60).</li>
     </ul>
     <div class="row center"><button class="btn primary" onclick="closeModal()">OK</button></div></div>`);
