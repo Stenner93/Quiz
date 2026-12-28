@@ -75,7 +75,7 @@ const tlText = new Map();
 
 // 5) Kort & godt: hvert sted skal have 3 spørgsmål, et foto og en plads på kortet
 const kgIds = new Set();
-for (const v of ['dk', 'eu']) {
+for (const v of ['dk', 'eu', 'uk']) {
   const list = (W.KG || {})[v] || [], M = (W.KG_MAPS || {})[v];
   if (!list.length) err(`kort & godt: ingen steder i ${v}`);
   if (!M) { err(`kort & godt: kortet ${v} mangler – kør node tools/byg-kortgodt.mjs`); continue; }

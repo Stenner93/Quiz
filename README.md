@@ -113,8 +113,8 @@ Rigtigt navn og stedet inden for cirklen giver 1 point og en quiz med tre spørg
 Efter hvert rigtigt svar vælger man at stoppe og beholde turens point eller fortsætte; et forkert svar koster alle turens point.
 "Ved det ikke" viser svaret med det samme – 0 point for stedet, men quizzen fortsætter. Først til 10, 20 eller 30 point vinder
 (runden spilles færdig; står flere lige, spilles der videre).
-- **To kort:** Danmark (89 steder, heraf 11 i Odense; Bornholm og Christiansø i en boks) og Vesteuropa (107 steder fra Portugal til Polen og fra Sicilien til Norge).
-- **Cirklens størrelse** vælges ved start: Danmark 8 / 12 / 18 km, Vesteuropa 50 / 80 / 120 km (radius).
+- **Tre kort:** Danmark (89 steder, heraf 11 i Odense; Bornholm og Christiansø i en boks), Vesteuropa (107 steder fra Portugal til Polen og fra Sicilien til Norge) og London & Storbritannien (35 steder: 24 i London med Themsen, bydele og parker – og 11 i resten af landet i et lille kort over Storbritannien).
+- **Cirklens størrelse** vælges ved start: Danmark 8 / 12 / 18 km, Vesteuropa 50 / 80 / 120 km, London 1 / 1,5 / 2,5 km (radius; i det lille Storbritannien-kort er cirklen lige så stor på skærmen).
 - **Timeglas** på 1 minut til placeringen og til hvert spørgsmål. Det slås til og fra når som helst med ⏳ – også midt i en tur – så spillet også kan spilles helt afslappet.
 - Svarmulighederne blandes hver gang, og steder, I ikke har set før, kommer først. Under Menu kan man springe et sted over (fx hvis fotoet afslører navnet).
 - Data: `kort/kortgodt.js` (steder, koordinater, spørgsmål og fotokreditering), `kortgodt.js` (spillet). Fotos i `billeder/kg/` (Wikimedia Commons, ca. 65 KB pr. foto, højst 860 px).

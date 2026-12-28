@@ -391,6 +391,11 @@ body.tlflip:has(#tidslinje:not(.hidden)) #mbox,body.tlflip:has(#tidslinje:not(.h
 .kghome{fill:#24365f;stroke:#4c66a0;stroke-width:.9;vector-effect:non-scaling-stroke}
 #kortgodt .kgland+.kghome{fill:#24365f}
 .kginset{fill:#0b1428;stroke:var(--line3);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.kgcity{fill:#2a3f6d;stroke:#6b86c4;stroke-width:1.2;vector-effect:non-scaling-stroke}
+.kgboro{fill:none;stroke:#4c66a0;stroke-width:.6;stroke-opacity:.7;vector-effect:non-scaling-stroke}
+.kgpark{fill:#24503f;stroke:#3a7a5f;stroke-width:.5;vector-effect:non-scaling-stroke}
+.kgriver{fill:none;stroke:#3d79c9;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.kgibox{fill:none;stroke:var(--gold);stroke-width:1.2;vector-effect:non-scaling-stroke}
 .kgguess{fill:rgba(232,192,106,.2);stroke:var(--gold);stroke-width:2.5;vector-effect:non-scaling-stroke}
 .kggdot{fill:var(--gold)}
 .kgtruth{fill:var(--ok);stroke:#04140a;stroke-width:2;vector-effect:non-scaling-stroke}

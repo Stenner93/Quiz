@@ -123,6 +123,17 @@ const check = (ok, msg) => { console.log((ok ? '  ✓ ' : '  ✗ ') + msg); if (
     await p.evaluate(() => closeModal());
     await p.evaluate(() => goHome());
     check(await p.evaluate(() => !!document.querySelector('#artKg svg')), 'Kort & godt: illustration på forsiden');
+    // London & Storbritannien: Themsen og det lille Storbritannien-kort; et sted i det lille kort rammes kun dér
+    await p.click('#kgGoBtn'); await p.click('#kgVSeg button[data-v="uk"]'); await p.click('#kgGo');
+    if (await p.isVisible('#dYes')) await p.click('#dYes');
+    await p.waitForTimeout(300);
+    check(await p.evaluate(() => KGG.v === 'uk' && !!document.querySelector('#kgMap .kgriver') && !!document.querySelector('#kgMap .kgibox')), 'Kort & godt London: kort med Themsen og Storbritannien-boks');
+    check(await p.evaluate(() => { const u = Object.values(kgPlaces()).filter(x => x.v === 'uk'), I = KG_MAPS.uk.inset;
+      const inI = x => x.x >= I.clip[0][0] && x.x <= I.clip[1][0] && x.y >= I.clip[0][1] && x.y <= I.clip[1][1];
+      return u.filter(x => !inI(x)).length >= 20 && u.filter(inI).length >= 10; }), 'Kort & godt London: flest steder i London, resten i Storbritannien-kortet');
+    check(await p.evaluate(() => { KGG.card = 'u_edinburgh'; const c = kgPlace('u_edinburgh'); KGG.phase = 'place'; KGG.guess = { x: c.x + 5, y: c.y }; kgConfirm();
+      const a = KGG.hit && KGG.km > 5 && KGG.km < 30; KGG.phase = 'place'; KGG.guess = { x: 300, y: 260 }; kgConfirm(); return a && !KGG.hit && KGG.km === null; }), 'Kort & godt London: Storbritannien-kortet har sin egen målestok');
+    await p.evaluate(() => { closeModal(); goHome(); });
     check(!errs.length, 'ingen JavaScript-fejl' + (errs.length ? ': ' + errs.join(' | ') : ''));
     await p.close();
   }

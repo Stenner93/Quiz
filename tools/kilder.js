@@ -19,6 +19,7 @@ Quiz app (Stjernejagt, Quizisk Roulette, Tidslinje og Kort & godt) bygger på f�
 | Data fra Wikidata (udvalgte årstal og billedvalg) | [Wikidata](https://www.wikidata.org) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Landesilhuetter (\`kort/lande-former.js\`) | [Natural Earth](https://www.naturalearthdata.com) via datasets/geo-countries | Public domain |
 | Kortene i Kort & godt (\`kort/kortgodt-kort.js\`) | [Natural Earth](https://www.naturalearthdata.com) via world-atlas | Public domain |
+| London-kortet i Kort & godt (Themsen, bydele, parker; \`tools/geo-uk/london.json\`) | © [OpenStreetMap](https://www.openstreetmap.org/copyright)-bidragydere via Nominatim | ODbL 1.0 |
 | Stedernes koordinater i Kort & godt | Wikipedia / Wikidata | CC0 / CC BY-SA |
 
 Fakta i sig selv er ikke beskyttet af ophavsret; teksterne på lex.dk og Trap Danmark er ikke kopieret, men brugt som kilde til at efterprøve spørgsmålene.

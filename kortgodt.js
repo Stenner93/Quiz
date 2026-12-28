@@ -12,6 +12,7 @@ const K_KG = 'kg_game', K_KGSET = 'kg_settings', K_KGSEEN = 'kg_seen';
 const KG_VERS = {
   dk: { name: 'Danmark', r: { s: 8, m: 12, l: 18 } },
   eu: { name: 'Vesteuropa', r: { s: 50, m: 80, l: 120 } },
+  uk: { name: 'London & Storbritannien', r: { s: 1, m: 1.5, l: 2.5 } },
 };
 const KG_SIZES = { s: 'Lille', m: 'Mellem', l: 'Stor' };
 const KG_PTS = [1, 2, 4], KG_SECS = 60;
@@ -80,10 +81,10 @@ function kgSetup() {
         De andre afgør, om navnet var rigtigt. Rigtigt navn og stedet inden for cirklen giver 1 point – og så kommer tre quizspørgsmål om stedet til 1, 2 og 4 point.
         Efter hvert rigtigt svar vælger du: stop og behold pointene, eller fortsæt og risikér dem.</p></div>
       <div class="card"><h2>Spillere / hold</h2><div id="kgPl"></div></div>
-      <div class="card"><h2>Kort</h2>${seg('kgVSeg', st.v, [['dk', 'Danmark'], ['eu', 'Vesteuropa']])}
-        <p class="hint">${n} steder${st.v === 'eu' ? ' – fra Portugal til Polen og fra Sicilien til Norge' : ' – med ekstra mange i Odense'}.</p></div>
+      <div class="card"><h2>Kort</h2>${seg('kgVSeg', st.v, [['dk', 'Danmark'], ['eu', 'Vesteuropa'], ['uk', 'London & UK']])}
+        <p class="hint">${n} steder${st.v === 'eu' ? ' – fra Portugal til Polen og fra Sicilien til Norge' : st.v === 'uk' ? ' – flest i London, resten i det lille kort over Storbritannien' : ' – med ekstra mange i Odense'}.</p></div>
       <div class="card"><h2>Cirklens størrelse</h2>${seg('kgSSeg', st.size, Object.entries(KG_SIZES).map(([k, t]) => [k, `${t} · ${R[k]} km`]))}
-        <p class="hint">Cirklens radius. Jo mindre cirkel, jo sværere er det at ramme.</p></div>
+        <p class="hint">Cirklens radius. Jo mindre cirkel, jo sværere er det at ramme.${st.v === 'uk' ? ` I det lille Storbritannien-kort er cirklen lige så stor på skærmen – det svarer til ca. ${Math.round(R[st.size] * KG_MAPS.uk.inset.kmu / KG_MAPS.uk.kmu)} km.` : ''}</p></div>
       <div class="card"><h2>Spil til</h2>${seg('kgTSeg', st.target, [[10, '10 point'], [20, '20 point'], [30, '30 point']])}
         <p class="hint">Runden spilles færdig, så alle får lige mange ture. Står flere lige, spilles der videre.</p></div>
       <div class="card"><h2>Timeglas</h2>${seg('kgClSeg', kgTimerOn ? 1 : 0, [[1, '1 minut pr. svar'], [0, 'Fra – spil i ro og mag']])}
@@ -200,8 +201,8 @@ function kgMapBuild() {
   const M = KG_MAPS[KGG.v], I = M.inset;
   $('#kgMapWrap').innerHTML = `<svg id="kgMap" viewBox="0 0 ${M.W} ${M.H}" preserveAspectRatio="xMidYMid meet" aria-label="Kort over ${KG_VERS[KGG.v].name}">
       <rect class="kgsea" x="-5000" y="-5000" width="${M.W + 10000}" height="${M.H + 10000}"/>
-      <path class="kgland" d="${M.land}"/><path class="kghome" d="${M.home}"/>
-      ${I ? `<rect class="kginset" x="${I.clip[0][0]}" y="${I.clip[0][1]}" width="${I.clip[1][0] - I.clip[0][0]}" height="${I.clip[1][1] - I.clip[0][1]}" rx="8"/><path class="kghome" d="${I.d}"/>` : ''}
+      <path class="kgland" d="${M.land}"/><path class="kghome" d="${M.home}"/>${M.london ? `<path class="kgcity" d="${M.london}"/>${M.layers}` : ''}
+      ${I ? `<rect class="kginset" x="${I.clip[0][0]}" y="${I.clip[0][1]}" width="${I.clip[1][0] - I.clip[0][0]}" height="${I.clip[1][1] - I.clip[0][1]}" rx="8"/>${I.land ? `<path class="kgland" d="${I.land}"/>` : ''}<path class="kghome" d="${I.d}"/>${I.box ? `<rect class="kgibox" x="${I.box[0]}" y="${I.box[1]}" width="${I.box[2]}" height="${I.box[3]}"/>` : ''}` : ''}
       <g id="kgMarks"></g></svg>
     <div class="kgzoom"><button class="gb" id="kgZin" aria-label="Zoom ind">+</button><button class="gb" id="kgZout" aria-label="Zoom ud">−</button><button class="gb" id="kgZall" aria-label="Hele kortet">⤢</button></div>
     <div class="kghint" id="kgHint"></div>`;
@@ -224,7 +225,7 @@ function kgZoomAt(c, f) {
 }
 // zoom ind på stedet (og gættet), når svaret vises
 function kgFocus() {
-  const M = KG_MAPS[KGG.v], c = kgPlace(KGG.card), g = KGG.guess, pad = KGG.v === 'dk' ? 60 : 90;
+  const M = KG_MAPS[KGG.v], c = kgPlace(KGG.card), g = KGG.guess, pad = KGG.v === 'eu' ? 90 : 60;
   const xs = [c.x].concat(g ? [g.x] : []), ys = [c.y].concat(g ? [g.y] : []);
   const x0 = Math.min(...xs) - pad, x1 = Math.max(...xs) + pad, y0 = Math.min(...ys) - pad, y1 = Math.max(...ys) + pad;
   const w = Math.min(M.W, Math.max(x1 - x0, (y1 - y0) * M.W / M.H, M.W / 4)), h = w * M.H / M.W;

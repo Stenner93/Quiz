@@ -12,6 +12,7 @@ Quiz app (Stjernejagt, Quizisk Roulette, Tidslinje og Kort & godt) bygger på f�
 | Data fra Wikidata (udvalgte årstal og billedvalg) | [Wikidata](https://www.wikidata.org) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Landesilhuetter (`kort/lande-former.js`) | [Natural Earth](https://www.naturalearthdata.com) via datasets/geo-countries | Public domain |
 | Kortene i Kort & godt (`kort/kortgodt-kort.js`) | [Natural Earth](https://www.naturalearthdata.com) via world-atlas | Public domain |
+| London-kortet i Kort & godt (Themsen, bydele, parker; `tools/geo-uk/london.json`) | © [OpenStreetMap](https://www.openstreetmap.org/copyright)-bidragydere via Nominatim | ODbL 1.0 |
 | Stedernes koordinater i Kort & godt | Wikipedia / Wikidata | CC0 / CC BY-SA |
 
 Fakta i sig selv er ikke beskyttet af ophavsret; teksterne på lex.dk og Trap Danmark er ikke kopieret, men brugt som kilde til at efterprøve spørgsmålene.
@@ -172,7 +173,7 @@ Alle malerier er i public domain (kunstneren døde for mere end 70 år siden). G
 | mal_venus.jpg | Venus’ fødsel | Sandro Botticelli (ca. 1485) | Public domain | [link](https://commons.wikimedia.org/wiki/File:Sandro_Botticelli_-_La_nascita_di_Venere_-_Google_Art_Project_-_edited.jpg) |
 | mal_whistler.jpg | Whistlers mor | James McNeill Whistler (1871) | Public domain | [link](https://commons.wikimedia.org/wiki/File:Whistlers_Mother_high_res.jpg) |
 
-## Kort & godt: fotos (196)
+## Kort & godt: fotos (231)
 
 Fotos fra [Wikimedia Commons](https://commons.wikimedia.org), mest hovedbilledet fra stedets Wikipedia-artikel. Fotograf og licens vises også i spillet ved hvert billede. Billederne er skaleret ned og komprimeret.
 
@@ -374,6 +375,41 @@ Fotos fra [Wikimedia Commons](https://commons.wikimedia.org), mest hovedbilledet
 | kg/lourdes.jpg | Lourdes – Lourdes basilique vue depuis château (3).JPG | Père Igor | CC BY-SA 3.0 | [link](https://commons.wikimedia.org/wiki/File:Lourdes_basilique_vue_depuis_ch%C3%A2teau_(3).JPG) |
 | kg/etretat.jpg | Klipperne ved Étretat – Vue d'Étretat.jpg | Jörg Braukmann | CC BY-SA 4.0 | [link](https://commons.wikimedia.org/wiki/File:Vue_d%27%C3%89tretat.jpg) |
 | kg/normandiet.jpg | Omaha Beach – Into the Jaws of Death 23-0455M edit.jpg | Chief Photographer's Mate (CPHoM) Robert F. Sargent | Public domain | [link](https://commons.wikimedia.org/wiki/File:Into_the_Jaws_of_Death_23-0455M_edit.jpg) |
+| kg/u_bigben.jpg | Big Ben – Elizabeth Tower and the north front of the Palace of Westminster, London.jpg | Christian David | CC BY-SA 4.0 | [link](https://commons.wikimedia.org/wiki/File:Elizabeth_Tower_and_the_north_front_of_the_Palace_of_Westminster,_London.jpg) |
+| kg/u_towerbridge.jpg | Tower Bridge – Tower Bridge at Dawn.jpg | Fuzzypiggy | CC BY-SA 3.0 | [link](https://commons.wikimedia.org/wiki/File:Tower_Bridge_at_Dawn.jpg) |
+| kg/u_stpauls.jpg | St Paul's Cathedral – St Pauls aerial (cropped).jpg | Mark Fosh | CC BY 2.0 | [link](https://commons.wikimedia.org/wiki/File:St_Pauls_aerial_(cropped).jpg) |
+| kg/u_londoneye.jpg | London Eye – London-Eye-2009.JPG | Khamtran | CC BY-SA 3.0 | [link](https://commons.wikimedia.org/wiki/File:London-Eye-2009.JPG) |
+| kg/u_buckingham.jpg | Buckingham Palace – Buckingham Palace London Morning 2020 01 (cropped).jpg | Julian Herzog (Website) | CC BY 4.0 | [link](https://commons.wikimedia.org/wiki/File:Buckingham_Palace_London_Morning_2020_01_(cropped).jpg) |
+| kg/u_tower.jpg | Tower of London – Tower of London from the Shard (8515883950).jpg | [Duncan] from Nottingham, UK | CC BY 2.0 | [link](https://commons.wikimedia.org/wiki/File:Tower_of_London_from_the_Shard_(8515883950).jpg) |
+| kg/u_abbey.jpg | Westminster Abbey – Westminster Abbey, Westminster.jpg | Antiquary | CC BY 4.0 | [link](https://commons.wikimedia.org/wiki/File:Westminster_Abbey,_Westminster.jpg) |
+| kg/u_trafalgar.jpg | Trafalgar Square – Trafalgar Square, London 2 - Jun 2009.jpg | Diliff | CC BY-SA 3.0 | [link](https://commons.wikimedia.org/wiki/File:Trafalgar_Square,_London_2_-_Jun_2009.jpg) |
+| kg/u_piccadilly.jpg | Piccadilly Circus – Open Happiness Piccadilly Circus Blue-Pink Hour 120917-1126-jikatu.jpg | Jimmy Baikovicius | CC BY-SA 2.0 | [link](https://commons.wikimedia.org/wiki/File:Open_Happiness_Piccadilly_Circus_Blue-Pink_Hour_120917-1126-jikatu.jpg) |
+| kg/u_britmus.jpg | British Museum – British Museum from NE 2.JPG | Ham | CC BY-SA 3.0 | [link](https://commons.wikimedia.org/wiki/File:British_Museum_from_NE_2.JPG) |
+| kg/u_nhm.jpg | Natural History Museum – Natural History Museum London front facade 2025 dllu.jpg | Daniel Lu (User:dllu) | CC BY-SA 4.0 | [link](https://commons.wikimedia.org/wiki/File:Natural_History_Museum_London_front_facade_2025_dllu.jpg) |
+| kg/u_shard.jpg | The Shard – The Shard at sunset 2017 (cropped).jpg | Colin | CC BY-SA 4.0 | [link](https://commons.wikimedia.org/wiki/File:The_Shard_at_sunset_2017_(cropped).jpg) |
+| kg/u_gherkin.jpg | The Gherkin – 30 St Mary Axe, 'Gherkin'.JPG | Paste at English Wikipedia | Public domain | [link](https://commons.wikimedia.org/wiki/File:30_St_Mary_Axe,_%27Gherkin%27.JPG) |
+| kg/u_globe.jpg | Shakespeare's Globe – Shakespeare's Globe Theatre - panoramio (1).jpg | Jeff Hitchcock | CC BY 3.0 | [link](https://commons.wikimedia.org/wiki/File:Shakespeare%27s_Globe_Theatre_-_panoramio_(1).jpg) |
+| kg/u_tate.jpg | Tate Modern – Tate Modern - Bankside Power Station.jpg | Acabashi | CC BY-SA 4.0 | [link](https://commons.wikimedia.org/wiki/File:Tate_Modern_-_Bankside_Power_Station.jpg) |
+| kg/u_greenwich.jpg | Royal Observatory – Royal observatory greenwich.jpg | Shizhao | CC BY-SA 3.0 | [link](https://commons.wikimedia.org/wiki/File:Royal_observatory_greenwich.jpg) |
+| kg/u_cuttysark.jpg | Cutty Sark – Northeast View of the Cutty Sark in Greenwich.jpg | Ethan Doyle White | CC BY-SA 4.0 | [link](https://commons.wikimedia.org/wiki/File:Northeast_View_of_the_Cutty_Sark_in_Greenwich.jpg) |
+| kg/u_wembley.jpg | Wembley Stadium – London Wembley.jpg | Arne Müseler | CC BY-SA 3.0 de | [link](https://commons.wikimedia.org/wiki/File:London_Wembley.jpg) |
+| kg/u_kew.jpg | Kew Gardens – Kew Gardens Palm House, London - July 2009.jpg | Diliff | CC BY-SA 3.0 | [link](https://commons.wikimedia.org/wiki/File:Kew_Gardens_Palm_House,_London_-_July_2009.jpg) |
+| kg/u_hampton.jpg | Hampton Court Palace – Hampton Court Palace, West Front Richmond upon Thames 1193127 20230823 0050.jpg | Tilman2007 | CC BY-SA 4.0 | [link](https://commons.wikimedia.org/wiki/File:Hampton_Court_Palace,_West_Front_Richmond_upon_Thames_1193127_20230823_0050.jpg) |
+| kg/u_stpancras.jpg | St Pancras – St Pancras Railway Station 2012-06-23.jpg | Colin | CC BY-SA 3.0 | [link](https://commons.wikimedia.org/wiki/File:St_Pancras_Railway_Station_2012-06-23.jpg) |
+| kg/u_albert.jpg | Royal Albert Hall – Royal Albert Hall, London - Nov 2012.jpg | Diliff | CC BY-SA 3.0 | [link](https://commons.wikimedia.org/wiki/File:Royal_Albert_Hall,_London_-_Nov_2012.jpg) |
+| kg/u_battersea.jpg | Battersea Power Station – Battersea Power Station from the river.jpg | Alberto Pascual | CC BY-SA 3.0 | [link](https://commons.wikimedia.org/wiki/File:Battersea_Power_Station_from_the_river.jpg) |
+| kg/u_downing.jpg | 10 Downing Street – 10 Downing Street. MOD 45155532.jpg | Sergeant Tom Robinson RLC | OGL v1.0 | [link](https://commons.wikimedia.org/wiki/File:10_Downing_Street._MOD_45155532.jpg) |
+| kg/u_stonehenge.jpg | Stonehenge – Stonehenge2007 07 30.jpg | garethwiscombe | CC BY 2.0 | [link](https://commons.wikimedia.org/wiki/File:Stonehenge2007_07_30.jpg) |
+| kg/u_bath.jpg | De romerske bade i Bath – Roman Baths in Bath Spa, England - July 2006.jpg | Diliff | CC BY 2.5 | [link](https://commons.wikimedia.org/wiki/File:Roman_Baths_in_Bath_Spa,_England_-_July_2006.jpg) |
+| kg/u_edinburgh.jpg | Edinburgh Castle – Edinburgh Castle from Esplanade 20211019.jpg | Daniel Kraft | CC BY-SA 3.0 | [link](https://commons.wikimedia.org/wiki/File:Edinburgh_Castle_from_Esplanade_20211019.jpg) |
+| kg/u_windsor.jpg | Windsor Castle – Windsor Castle at Sunset - Nov 2006.jpg | Diliff | CC BY 2.5 | [link](https://commons.wikimedia.org/wiki/File:Windsor_Castle_at_Sunset_-_Nov_2006.jpg) |
+| kg/u_whitecliffs.jpg | De hvide klipper ved Dover – White Cliffs of Dover 02.JPG | Immanuel Giel | CC BY-SA 3.0 | [link](https://commons.wikimedia.org/wiki/File:White_Cliffs_of_Dover_02.JPG) |
+| kg/u_oxford.jpg | Radcliffe Camera – Radcliffe Camera, Oxford - Oct 2006.jpg | Diliff | CC BY 2.5 | [link](https://commons.wikimedia.org/wiki/File:Radcliffe_Camera,_Oxford_-_Oct_2006.jpg) |
+| kg/u_causeway.jpg | Giant's Causeway – Causeway-code poet-4.jpg | code poet on flickr. | CC BY-SA 2.0 | [link](https://commons.wikimedia.org/wiki/File:Causeway-code_poet-4.jpg) |
+| kg/u_bletchley.jpg | Bletchley Park – Bletchley Park Mansion.jpg | DeFacto | CC BY-SA 4.0 | [link](https://commons.wikimedia.org/wiki/File:Bletchley_Park_Mansion.jpg) |
+| kg/u_york.jpg | York Minster – York Minster (2797690).jpg | FEGreene | CC0 | [link](https://commons.wikimedia.org/wiki/File:York_Minster_(2797690).jpg) |
+| kg/u_hadrian.jpg | Hadrians mur – Hadrian's Wall on Housesteads Crags - 06.jpg | Benjamin Smith | CC BY-SA 4.0 | [link](https://commons.wikimedia.org/wiki/File:Hadrian%27s_Wall_on_Housesteads_Crags_-_06.jpg) |
+| kg/u_snowdon.jpg | Snowdon – Snowdon massif.jpg | Stemonitis | CC BY-SA 3.0 | [link](https://commons.wikimedia.org/wiki/File:Snowdon_massif.jpg) |
 
 ## Skrifttyper
 

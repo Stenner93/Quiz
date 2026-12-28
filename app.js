@@ -178,7 +178,7 @@ function renderHome() {
     sj: sj && `Gemt spil: ${lead(sj.players, p => p.stars.filter(Boolean).length)} ★ · ${sj.players[sj.current].name}s tur`,
     kr: kr && `Gemt spil: ${lead(kr.players, p => p.score)} (til ${kr.target}) · kort ${kr.n}`,
     tl: tl && `Gemt spil: runde ${tl.round || 1}/${tl.rounds || 1} · ${lead(tl.players, p => p.pts || 0)} · ${tl.players[tl.turn].name}s tur`,
-    kg: kg && `Gemt spil: ${kg.v === 'eu' ? 'Vesteuropa' : 'Danmark'} · ${lead(kg.players, p => p.pts)} (til ${kg.target}) · ${kg.players[kg.turn].name}s tur`,
+    kg: kg && `Gemt spil: ${(KG_VERS[kg.v] || KG_VERS.dk).name} · ${lead(kg.players, p => p.pts)} (til ${kg.target}) · ${kg.players[kg.turn].name}s tur`,
   };
   ['sj', 'kr', 'tl', 'kg'].forEach(g => {
     $('#' + g + 'Resume').classList.toggle('hidden', !status[g]);
