@@ -138,6 +138,24 @@ function krOrient() {
   const up = (!!KR.flip && !!p && p.side === 'up') !== !!KR.flipX;
   document.body.classList.toggle('krflip', up);
   setFlipBtn($('#krFlipBtn'), !!KR.flip);
+  krOpp();
+}
+// modspillerens felt i rouletten: spørgsmålet, det valgte felt (med svaret, så bordet kan dømme) og de svar, der er vist
+let KR_OPP = null;
+function krOpp() {
+  const on = !!KR && !!KR.flip && !$('#kransen').classList.contains('hidden') && oppAcross(KR.players, KR.turn);
+  if (!on) return oppView(false);
+  const c = KR.card, yn = c.type === 'yn', p = KR.players[KR.turn];
+  const lbl = it => it.img ? `<img class="oppimg" src="${esc(it.img)}" alt="">` : it.shape && window.SHAPES && SHAPES[it.shape]
+    ? `<svg class="oppimg" viewBox="0 0 ${SHAPES[it.shape].w} ${SHAPES[it.shape].h}"><path d="${SHAPES[it.shape].d}"/></svg>` : esc(it.t);
+  const ans = it => yn ? (it.a ? '✓ Sandt' : '✗ Falsk') : esc(String(it.a));
+  const end = KR.phase !== 'play';
+  const chips = c.items.map((it, i) => { const r = KR.res[i], shown = r || (end && (KR.revealAll || KR.free[i]));
+    return shown && !(KR_OPP && KR_OPP.i === i) ? `<span class="oppchip ${r ? (r.ok ? 'ok' : 'bad') : ''}">${lbl(it)} <b>${ans(it)}</b></span>` : ''; }).join('');
+  let now = '';
+  if (KR_OPP && !end) { const it = c.items[KR_OPP.i], note = krNote(c, it);
+    now = `<div class="oppa"><b>${esc(p.name)} valgte</b>${lbl(it)}${KR_OPP.show ? ` → ${ans(it)}${note ? `<small> – ${esc(note)}</small>` : ''}` : ''}</div>`; }
+  oppView(true, `${oppHead(end ? 'Kortet er slut – alle svar' : `<b>${esc(p.name)}</b>s tur`)}<div class="oppq">${esc(c.q.replace(/\s\(\d\)$/, ''))}</div>${now}${chips ? `<div class="oppchips">${chips}</div>` : ''}`);
 }
 // gratis gæt efter kortet: vis ét svar ad gangen uden point
 function krFreeAsk(i) {
@@ -211,6 +229,7 @@ function krShow() {
   if (KR.phase !== 'play') krShowEnd();
 }
 function krRender() {
+  KR_OPP = null;
   const c = KR.card;
   const setName = (KR_SETS().find(s => s.id === c.set) || { name: c.set }).name;
   const p = KR.players[KR.turn];
@@ -265,6 +284,8 @@ window.addEventListener('resize', () => { if (KR && !$('#kransen').classList.con
 
 function krAsk(i) {
   const c = KR.card, it = c.items[i], p = KR.players[KR.turn];
+  KR_OPP = { i, show: c.type !== 'yn' }; krOpp();
+  const unpick = () => { KR_OPP = null; closeModal(); krOpp(); };
   const face = krFace(c, it, false), faceA = krFace(c, it, true);
   const flag = `<button class="btn link" id="krFlag">⚑ Markér kortet</button>`;
   if (c.type === 'yn') {
@@ -272,9 +293,10 @@ function krAsk(i) {
       <div class="mtext">Vælger ${esc(p.name)} dette som et <b>sandt</b> svar?</div>
       <div class="qbtns"><button class="btn" id="krCancel2">Nej, fortryd</button><button class="btn ok" id="krYes">Ja, vælg det</button></div>
       <div class="row center">${flag}</div></div>`);
-    $('#krCancel2').onclick = closeModal;
+    $('#krCancel2').onclick = unpick;
     $('#krYes').onclick = () => {
       const correct = !!it.a;
+      KR_OPP.show = true; krOpp();
       openModal(`<div class="qbody"><div class="mtext"><b>${esc(p.name)}</b> · ${esc(c.q)}</div>${faceA}
         <div class="qans ${correct ? 'good' : 'wrong'}"><b>Svar</b>${correct ? '✓ Sandt' : '✗ Falsk'}${krNote(c, it) ? ` – ${esc(krNote(c, it))}` : ''}</div>
         <div class="mtitle">${correct ? '✓ Rigtigt! +1 point' : `✗ Forkert – ${esc(p.name)} mister kortets point og er ude`}</div>
@@ -293,7 +315,7 @@ function krAsk(i) {
       $('#krYes').onclick = () => krJudge(i, true); $('#krNo').onclick = () => krJudge(i, false);
     };
   }
-  const cancel = document.getElementById('krCancel'); if (cancel) cancel.onclick = closeModal;
+  const cancel = document.getElementById('krCancel'); if (cancel) cancel.onclick = unpick;
   const fl = document.getElementById('krFlag'); if (fl) fl.onclick = () => krFlag();
 }
 

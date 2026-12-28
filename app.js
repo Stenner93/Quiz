@@ -158,6 +158,19 @@ function bindSetup(box, sets, st, draw) {
 }
 // vend-skærm-knap til spillenes panel: viser og skifter til/fra undervejs
 function setFlipBtn(b, on) { if (!b) return; b.innerHTML = `⟲ Vend<span class="gl"> skærm</span>: ${on ? 'til' : 'fra'}`; b.classList.toggle('on', on); }
+/* ---------- Modspillerens felt ----------
+   Med "vend skærm" til får spilleren i den anden ende af bordet en lille stribe i sin side af skærmen,
+   vendt mod sig, med spørgsmålet og svaret – så modspilleren kan læse med og dømme. */
+function oppView(on, html) {
+  let e = document.getElementById('opp');
+  if (!e) { e = document.createElement('div'); e.id = 'opp'; e.setAttribute('aria-live', 'polite'); document.body.appendChild(e); }
+  const show = !!on && !!html;
+  e.innerHTML = show ? `<div class="oppin">${html}</div>` : '';
+  e.classList.toggle('show', show); document.body.classList.toggle('oppon', show);
+}
+// sidder der nogen i den anden ende af bordet end den, der har tur?
+const oppAcross = (players, turn) => !!players[turn] && players.some((p, i) => i !== turn && (p.side || 'down') !== (players[turn].side || 'down'));
+const oppHead = (txt, color) => `<div class="opphd"${color ? ` style="--c:${color}"` : ''}>${txt}</div>`;
 // skift skærm: skjul alle andre
 const SCREEN_GAME = { '#setup': 'sj', '#game': 'sj', '#krSetup': 'kr', '#kransen': 'kr', '#tlSetup': 'tl', '#tidslinje': 'tl', '#kgSetup': 'kg', '#kortgodt': 'kg' };
 function showScreen(sel) {
@@ -168,6 +181,7 @@ function showScreen(sel) {
   if (sel !== '#tidslinje') document.body.classList.remove('tlflip');
   if (sel !== '#game') document.body.classList.remove('sjflip');
   if (sel !== '#kortgodt' && typeof kgTimerStop === 'function') kgTimerStop();
+  oppView(false);
 }
 // forsiden: "Fortsæt" og en kort status for hvert gemt spil
 function renderHome() {
@@ -346,6 +360,14 @@ function sjOrient() {
   const p = S && S.players[S.current];
   document.body.classList.toggle('sjflip', !!S && !$('#game').classList.contains('hidden') && ((!!S.flip && !!p && p.side === 'up') !== !!S.flipX));
   if (S) setFlipBtn(document.getElementById('sjFlipBtn'), !!S.flip);
+  sjOpp();
+}
+// modspillerens felt i Stjernejagt: spørgsmål og svar med det samme, så modspilleren kan dømme
+function sjOpp() {
+  const q = S && S.q;
+  const on = !!S && !!S.flip && !$('#game').classList.contains('hidden') && S.phase === 'question' && !!q && q.source === 'app' && !!q.item && oppAcross(S.players, S.current);
+  oppView(on, on && `${oppHead(`${esc(CATS[q.cat].name)} · <b>${esc(cur().name)}</b> svarer`, CATS[q.cat].color)}
+    <div class="oppq">${esc(q.item.q)}</div><div class="oppa"><b>Svar</b>${esc(q.item.a)}</div>`);
 }
 function render() {
   setTimeout(sjOrient, 0);
@@ -635,6 +657,7 @@ function showQuestion() {
   openModal(`<div class="qhead" style="--c:${c.color}">${c.name}<span class="tag">${esc(p.name)}${tag ? ' · ' + tag : ''}</span></div>
     <div class="qbody">${prog}${body}</div>`);
   const on = (id, fn) => { const e = document.getElementById(id); if (e) e.onclick = fn; };
+  sjOrient();
   on('revBtn', () => { S.q.revealed = true; save(); showQuestion(); });
   on('yesBtn', () => answer(true));
   on('noBtn', () => answer(false));

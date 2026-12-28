@@ -438,3 +438,25 @@ body.tlflip:has(#tidslinje:not(.hidden)) #mbox,body.tlflip:has(#tidslinje:not(.h
   .kgphoto{aspect-ratio:16/9}
   #kgPlayers{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 }
+
+/* Modspillerens felt: med "vend skærm" til får spilleren overfor en lille stribe i sin ende, vendt mod sig */
+:root{--opph:min(26vh,200px)}
+#opp{display:none;position:fixed;left:0;right:0;top:0;height:var(--opph);z-index:70;transform:rotate(180deg);
+  background:var(--raised);border-bottom:1px solid var(--line3);box-shadow:0 6px 24px rgba(0,0,0,.45);overflow-y:auto;transition:transform .45s ease}
+#opp.show{display:block}
+body.sjflip #opp,body.krflip #opp,body.tlflip #opp{top:auto;bottom:0;transform:none;border-bottom:0;border-top:1px solid var(--line3)}
+.oppin{max-width:760px;margin:0 auto;padding:10px 16px 12px;display:flex;flex-direction:column;gap:6px}
+.opphd{font-size:.8rem;color:var(--mut2);letter-spacing:.02em;border-left:4px solid var(--c,var(--gold));padding-left:8px}
+.oppq{font-weight:700;font-size:1.02rem;line-height:1.3}
+.oppa{font-size:.95rem;line-height:1.35;color:var(--txt);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.oppa>b:first-child{color:var(--gold);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;margin-right:4px}
+.oppa.good>b:first-child{color:#4ade80}.oppa.wrong>b:first-child{color:#f87171}
+.oppa small{color:var(--mut2)}
+.oppchips{display:flex;flex-wrap:wrap;gap:5px}
+.oppchip{display:inline-flex;align-items:center;gap:5px;font-size:.8rem;padding:3px 8px;border-radius:999px;border:1px solid var(--line3);color:var(--mut2)}
+.oppchip.ok{border-color:#2f7a4f;color:#bbf7d0}.oppchip.bad{border-color:#8a3a3a;color:#fecaca}
+.oppimg{height:22px;width:auto;max-width:34px;border-radius:4px;object-fit:cover;vertical-align:middle;fill:currentColor}
+body.oppon .gscreen:not(.hidden){padding-top:var(--opph)}
+body.oppon #modal,body.oppon #dialog{padding-top:calc(var(--opph) + 12px)}
+body.oppon.sjflip #modal,body.oppon.sjflip #dialog,body.oppon.krflip #modal,body.oppon.krflip #dialog,body.oppon.tlflip #modal,body.oppon.tlflip #dialog{padding-top:16px;padding-bottom:calc(var(--opph) + 12px)}
+@media (prefers-reduced-motion:reduce){#opp{transition:none}}

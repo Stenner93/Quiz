@@ -198,6 +198,17 @@ function tlOrient() {
   const p = TLG.players[TLG.turn];
   document.body.classList.toggle('tlflip', (!!TLG.flip && !!p && p.side === 'up') !== !!TLG.flipX);
   setFlipBtn($('#tlFlipBtn'), !!TLG.flip);
+  tlOpp();
+}
+// modspillerens felt i Tidslinje: det valgte kort og resultatet af det sidst lagte kort med årstal
+function tlOpp() {
+  const p = TLG && TLG.players[TLG.turn];
+  const on = !!TLG && !!TLG.flip && TLG.phase === 'play' && !$('#tidslinje').classList.contains('hidden') && oppAcross(TLG.players, TLG.turn);
+  if (!on) return oppView(false);
+  const L = TLG.last, lc = L && tlById(L.id), sc = TLG.sel !== null ? tlById(p.hand[TLG.sel]) : null;
+  const last = lc ? `<div class="oppa ${L.ok ? 'good' : 'wrong'}"><b>${esc(TLG.players[L.by].name)} lagde</b>${esc(lc.t)} → ${esc(tlFmt(lc.w))} · ${L.ok ? '✓ rigtigt' : '✗ forkert'}</div>` : '';
+  oppView(true, `${oppHead(`<b>${esc(p.name)}</b>s tur · kortet giver ${(p.k || 0) + 1} point`)}
+    ${sc ? `<div class="oppq">${esc(sc.t)}</div>` : L && L.by === TLG.turn ? '' : '<div class="oppq">Vælger et kort …</div>'}${last}`);
 }
 // ét kort som HTML. mode: 'line' (med årstal) eller 'hand' (årstal skjult)
 function tlCardHTML(c, mode, extra = '', attrs = '') {
