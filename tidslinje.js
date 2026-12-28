@@ -221,11 +221,12 @@ function tlZoom(c, handIndex) {
       <div class="zmeta">${hand ? 'Årstal ?' : 'På tidslinjen'} <span>· ${esc(setName)}</span></div>
       ${hand ? '' : `<div class="zyear">${esc(tlFmt(c.w))}</div>`}
       <div class="qtext">${esc(c.t)}</div>
-      ${c.img && !hand && tlCredit(c.img) ? `<div class="hint">${esc(tlCredit(c.img))}</div>` : ''}
+      ${c.img ? `<div class="hint">Knib, dobbelttryk eller brug +/– for at zoome${!hand && tlCredit(c.img) ? ' · ' + esc(tlCredit(c.img)) : ''}</div>` : ''}
       <div class="row"><button class="btn" id="tlZClose" style="flex:1">Luk</button>
         ${hand && TLG.sel !== handIndex ? '<button class="btn primary" id="tlZSel" style="flex:2">Vælg dette kort</button>' : ''}</div>
     </div></div>`);
   $('#tlZClose').onclick = closeModal;
+  if (c.img && window.kgPicZoom) kgPicZoom(document.querySelector('.tlzoom .zpic')); // samme zoom som i Kort & godt
   const s = document.getElementById('tlZSel');
   if (s) s.onclick = () => { closeModal(); TLG.sel = handIndex; tlSave(); tlRender(); };
 }

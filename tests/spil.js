@@ -60,6 +60,12 @@ const check = (ok, msg) => { console.log((ok ? '  ✓ ' : '  ✗ ') + msg); if (
     check(await p.evaluate(() => !!document.querySelector('#mbox .tlzoom') && TLG.sel === 0), 'Tidslinje: tryk på valgt kort viser det stort');
     await p.click('#tlZClose'); await p.click('#tlLine .tlcard >> nth=0');
     check(await p.evaluate(() => !!document.querySelector('#mbox .tlzoom .zyear')), 'Tidslinje: kort på tidslinjen kan ses stort med årstal');
+    await p.click('#tlZClose');
+    await p.evaluate(() => { const c = tlCards().find(x => x.img); tlZoom(c); });
+    await p.waitForTimeout(200);
+    const tzb = await p.locator('.tlzoom .zpic').boundingBox();
+    await p.mouse.move(tzb.x + tzb.width / 2, tzb.y + tzb.height / 2); await p.mouse.wheel(0, -300); await p.waitForTimeout(100);
+    check(await p.evaluate(() => /scale\((?!1\))/.test(document.querySelector('.tlzoom .zpic img').style.transform) && !!document.querySelector('.kgpzbtn')), 'Tidslinje: billedet kan zoomes');
     await p.click('#tlZClose'); await p.evaluate(() => { TLG.sel = null; tlRender(); });
     let turns = 0;
     while (await p.evaluate(() => TLG.phase === 'play') && turns < 60) {
