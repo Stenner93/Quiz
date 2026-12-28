@@ -4,8 +4,9 @@
    Kort ligger i kort/tidslinje.js som window.TL = [[sæt, begivenhed, tidspunkt], ...]
    tidspunkt: årstal (negativt = f.Kr.), dato 'ÅÅÅÅ-MM-DD' eller 'ca. ÅÅÅÅ'. I spillet tæller og vises kun året.
    Regler: hver spiller har en hånd af kort. På sin tur lægger man et kort ind i tidslinjen.
-   Rigtigt = kortet bliver liggende. Forkert = kortet smides væk, og man trækker et nyt.
-   Først til at tømme hånden vinder (runden spilles færdig; står flere lige, går de videre i omspil).
+   Rigtigt = kortet bliver liggende og giver point: ens 1. kort i runden giver 1 point, 2. kort 2 point, 3. kort 3 point osv.
+   (uanset om man svarede forkert før). Forkert = kortet smides væk, uden point og uden nyt kort.
+   Runden slutter, når alle hænder er tomme. Flest point efter sidste runde vinder (lige: flest rigtige).
    ========================================================= */
 const K_TL = 'tl_game', K_TLSET = 'tl_settings';
 let TLG = null, tlUndo = [], tlGhost = null;   // tlGhost: forkert kort, der kort vises på sin rigtige plads
@@ -52,14 +53,14 @@ function tlSetup() {
     const need = pn().length * st.hand + 16;
     $('#tlSetupBody').innerHTML = `
       <div class="card"><p class="intro">Hver spiller får ${st.hand} begivenheder. På skift lægger I en af dem ind i tidslinjen – før, efter eller mellem de kort, der ligger der.
-        Rigtigt: kortet bliver liggende. Forkert: kortet smides væk, og du trækker et nyt. Den, der først tømmer hånden, vinder runden.
+        Rigtigt: kortet bliver liggende og giver point – dit 1. kort i runden giver 1 point, dit 2. kort 2 point, dit 3. kort 3 point osv. Forkert: kortet smides væk uden point, og du får ikke et nyt. Runden slutter, når alle hænder er tomme.
         Efter hver runde tyndes tidslinjen ud – hvert andet kort fjernes, til der kun er 4 tilbage – og alle får ${st.hand} nye kort.</p></div>
       <div class="card"><h2>Spillere / hold</h2><div id="tlPl"></div></div>
       ${setupSets(sets, st)}
         <p class="hint">${total} kort valgt${total < need ? ` – vælg flere emner (mindst ${need} kort til ${pn().length} spillere)` : ''}</p></div>
       <div class="card"><h2>Antal runder</h2>
         <div class="seg" id="tlRoundSeg">${[1, 2, 3, 4, 5].map(n => `<button data-n="${n}" class="${st.rounds === n ? 'on' : ''}">${n}</button>`).join('')}</div>
-        <p class="hint">Vinderen af hver runde får 1 point. Flest point efter sidste runde vinder.</p></div>
+        <p class="hint">Senere kort er mere værd – også selvom du svarede forkert på et kort før. Flest point efter sidste runde vinder.</p></div>
       <div class="card"><h2>Kort på hånden</h2>
         <div class="seg" id="tlHandSeg">${[3, 4, 5, 6].map(n => `<button data-n="${n}" class="${st.hand === n ? 'on' : ''}">${n}</button>`).join('')}</div></div>
       ${setupFlip(st)}
@@ -89,7 +90,7 @@ function tlStart(st, names) {
   const deck = tlShuffle(tlCards().filter(c => st.sets.includes(c.set) && !hidden[c.id]).sort((a, b) => !!b.img - !!a.img)
     .filter(c => { const k = tlKeyText(c); if (seenEv.has(k)) return false; seenEv.add(k); return true; }).map(c => c.id));
   TLG = {
-    players: names.map((name, i) => ({ name, color: PCOL[i], hand: [], side: sideOf(i), pts: 0, ok: 0 })),
+    players: names.map((name, i) => ({ name, color: PCOL[i], hand: [], side: sideOf(i), pts: 0, ok: 0, k: 0, rp: 0 })),
     sets: st.sets, flip: !!st.flip, flipX: false, deck, discard: [], line: [], turn: 0, starter: 0, sel: null, phase: 'play',
     winners: [], n: 0, hand: st.hand, rounds: st.rounds || 3, round: 1,
   };
@@ -120,9 +121,10 @@ function tlPlace(slot) {
   const L = TLG.line.map(tlById), prev = L[slot - 1], next = L[slot];
   const ok = (!prev || tlCmp(prev, card) <= 0) && (!next || tlCmp(card, next) <= 0);
   p.hand.splice(TLG.sel, 1); TLG.sel = null; TLG.n++;
-  let drew = null;
-  if (ok) { TLG.line.splice(slot, 0, id); p.ok++; }
-  else { TLG.discard.push(id); drew = tlDraw(); if (drew) p.hand.push(drew); }
+  p.k = (p.k || 0) + 1;                         // kort nr. k i runden er k point værd
+  const gain = ok ? p.k : 0;
+  if (ok) { TLG.line.splice(slot, 0, id); p.ok++; p.pts += gain; p.rp = (p.rp || 0) + gain; }
+  else TLG.discard.push(id);                    // forkert: intet nyt kort
   TLG.last = { id, ok, slot: ok ? slot : tlCorrectSlot(card), by: TLG.turn };
   tlSave(); tlRender();
   tlGhost = ok ? null : { id, slot: TLG.last.slot };   // vises, når dialogen er lukket
@@ -133,23 +135,19 @@ function tlPlace(slot) {
   })();
   openModal(`<div class="qbody"><div class="mtext"><b>${esc(p.name)}</b> · ${esc(card.t)}</div>
     <div class="qans ${ok ? 'good' : 'wrong'}"><b>Årstal</b>${esc(tlFmt(card.w))}</div>
-    <div class="mtitle">${ok ? '✓ Rigtigt – kortet bliver liggende' : '✗ Forkert – kortet smides væk'}</div>
-    ${ok ? '' : `<div class="mtext">${wrongTxt}${drew ? ` ${esc(p.name)} trækker et nyt kort.` : ''}</div>`}
+    <div class="mtitle">${ok ? `✓ Rigtigt – +${gain} point` : '✗ Forkert – kortet smides væk'}</div>
+    ${ok ? `<div class="mtext">Det var ${esc(p.name)}s ${p.k}. kort i runden. Næste kort giver ${p.k + 1} point.</div>`
+      : `<div class="mtext">${wrongTxt} Ingen point og intet nyt kort – men næste kort giver stadig ${p.k + 1} point.</div>`}
     <div class="row center"><button class="btn primary big" id="tlOk">Videre</button></div>
     <div class="row center"><button class="btn link" id="tlFlag">⚑ Markér kortet</button></div></div>`);
   $('#tlOk').onclick = () => { closeModal(); tlAdvance(); };
   $('#tlFlag').onclick = () => tlFlag(card);
 }
 function tlAdvance() {
-  const n = TLG.players.length, next = (TLG.turn + 1) % n;
-  if (next === TLG.starter) {                          // runden er slut, når alle har haft lige mange ture
-    const empty = TLG.players.filter(p => !p.hand.length);
-    if (empty.length) return tlRoundEnd(empty);
-    if (!TLG.deck.length && !TLG.discard.length) {     // ingen kort tilbage: færrest kort vinder runden
-      const min = Math.min(...TLG.players.map(p => p.hand.length));
-      return tlRoundEnd(TLG.players.filter(p => p.hand.length === min));
-    }
-  }
+  const n = TLG.players.length;
+  if (TLG.players.every(p => !p.hand.length)) return tlRoundEnd();   // runden er slut, når alle hænder er tomme
+  let next = (TLG.turn + 1) % n;
+  while (!TLG.players[next].hand.length) next = (next + 1) % n;      // spring over den, der ikke har flere kort
   TLG.turn = next; TLG.sel = null;
   tlSave(); tlRender();
 }
@@ -158,16 +156,16 @@ function tlThin() {
   let i = 1;
   while (TLG.line.length > TL_START) { if (i >= TLG.line.length) i = 1; TLG.discard.push(TLG.line.splice(i, 1)[0]); i++; }
 }
-function tlRoundEnd(winners) {
-  winners.forEach(p => p.pts++);
-  const names = winners.map(p => esc(p.name)).join(' og ');
+function tlRoundEnd() {
+  const gains = TLG.players.map(p => `<b>${esc(p.name)}</b> +${p.rp || 0}`).join(' · ');
+  TLG.players.forEach(p => { p.k = 0; p.rp = 0; });
   const last = TLG.round >= TLG.rounds;
   if (last) {
     const top = Math.max(...TLG.players.map(p => p.pts));
     let best = TLG.players.filter(p => p.pts === top);
     if (best.length > 1) { const ok = Math.max(...best.map(p => p.ok)); best = best.filter(p => p.ok === ok); }
     TLG.phase = 'over'; TLG.winners = best.map(p => TLG.players.indexOf(p));
-    tlSave(); tlRender(); return tlShowEnd(names);
+    tlSave(); tlRender(); return tlShowEnd(gains);
   }
   const before = TLG.line.length;
   // vis først hvilke kort der fjernes (de tones ud), og tynd så ud
@@ -179,11 +177,11 @@ function tlRoundEnd(winners) {
   TLG.round++; TLG.starter = (TLG.starter + 1) % TLG.players.length; TLG.turn = TLG.starter; TLG.sel = null; TLG.last = null;
   TLG.players.forEach(p => { for (let k = 0; k < TLG.hand; k++) { const c = tlDraw(); if (c) p.hand.push(c); } });
   tlSave();
-  setTimeout(() => { tlRender(); tlRoundModal(winners, names, before); }, gone.length ? 1100 : 0);
+  setTimeout(() => { tlRender(); tlRoundModal(gains, before); }, gone.length ? 1100 : 0);
 }
-function tlRoundModal(winners, names, before) {
+function tlRoundModal(gains, before) {
   openModal(`<div class="qbody"><div class="mtitle">Runde ${TLG.round - 1} af ${TLG.rounds} er slut</div>
-    <div class="mtext"><b>${names}</b> ${winners.length > 1 ? 'tømte hånden og får hver 1 point' : 'vandt runden og får 1 point'}.</div>
+    <div class="mtext">Point i runden: ${gains}.</div>
     <div class="mtext">Stillingen: ${TLG.players.slice().sort((a, b) => b.pts - a.pts).map(p => `<b>${esc(p.name)}</b> ${p.pts}`).join(' · ')}</div>
     <div class="mtext">Tidslinjen tyndes ud: hvert andet kort fjernes, til der er ${TL_START} tilbage (${before} → ${TLG.line.length}). Alle får ${TLG.hand} nye kort.
       ${esc(TLG.players[TLG.turn].name)} starter runde ${TLG.round}.</div>
@@ -241,7 +239,7 @@ function tlRender() {
     + (ghost && tlGhost.slot === i + 1 ? ghostHTML : '') + slot(i + 1)).join('');
   tlGhost = null;
   $('#tlInfo').innerHTML = play
-    ? `<b>${esc(p.name)}s tur</b> · ${sel ? 'tryk på ＋ der, hvor kortet hører til' : 'vælg et af dine kort'}`
+    ? `<b>${esc(p.name)}s tur</b> · kortet giver ${(p.k || 0) + 1} point · ${sel ? 'tryk på ＋ der, hvor kortet hører til' : 'vælg et af dine kort'}`
     : 'Spillet er slut';
   $('#tlBar').textContent = `Runde ${TLG.round}/${TLG.rounds} · ${TLG.deck.length} kort i bunken`;
   $('#tlHandLbl').innerHTML = play ? `${esc(p.name)}s<br>hånd<small>Tryk igen for at se kortet større</small>` : '';
@@ -264,12 +262,12 @@ function tlRender() {
   if (nw) nw.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 
-function tlShowEnd(lastNames) {
+function tlShowEnd(lastGains) {
   const W = (TLG.winners || []).map(i => TLG.players[i]);
   const title = W.length === 1 ? `${esc(W[0].name)} vinder Tidslinje!` : `Uafgjort mellem ${W.map(p => esc(p.name)).join(' og ')}!`;
   openModal(`<div class="win"><div class="big-star">⟷</div><div class="mtitle">${title}</div>
-    ${lastNames ? `<div class="mtext">Sidste runde blev vundet af <b>${lastNames}</b>.</div>` : ''}
-    <div class="mtext">${TLG.players.slice().sort((a, b) => b.pts - a.pts || b.ok - a.ok).map(p => `${esc(p.name)}: ${p.pts} ${p.pts === 1 ? 'runde' : 'runder'} (${p.ok} rigtige)`).join(' · ')}</div>
+    ${lastGains ? `<div class="mtext">Point i sidste runde: ${lastGains}.</div>` : ''}
+    <div class="mtext">${TLG.players.slice().sort((a, b) => b.pts - a.pts || b.ok - a.ok).map(p => `${esc(p.name)}: ${p.pts} point (${p.ok} rigtige)`).join(' · ')}</div>
     <div class="row center" style="margin-top:20px"><button class="btn primary big" id="tlNew">Nyt spil</button><button class="btn big" id="tlHome">Forsiden</button>
       <button class="btn big" id="tlSee">Se tidslinjen</button></div></div>`);
   $('#tlNew').onclick = () => { closeModal(); tlSetup(); };
@@ -287,9 +285,10 @@ function tlRules() {
       <li>Hver spiller får nogle kort med en begivenhed – men uden årstal. Tidslinjen starter med 4 begivenheder med årstal.</li>
       <li>På sin tur vælger man et af sine kort og lægger det ind i tidslinjen: før, efter eller mellem de kort, der ligger der.</li>
       <li><b>Rigtigt:</b> kortet vendes og bliver liggende – tidslinjen bliver længere og sværere.</li>
-      <li><b>Forkert:</b> kortet smides væk, man ser det rigtige årstal og trækker et nyt kort.</li>
+      <li><b>Point:</b> ens 1. kort i runden giver 1 point, hvis det er rigtigt, 2. kort 2 point, 3. kort 3 point osv. Det gælder, uanset om man har svaret forkert på et kort før – svarer man forkert på 2. kort, giver 3. kort stadig 3 point.</li>
+      <li><b>Forkert:</b> kortet smides væk, man ser det rigtige årstal, får ingen point og trækker <b>ikke</b> et nyt kort.</li>
       <li>Har to begivenheder samme årstal, er begge placeringer rigtige.</li>
-      <li>Den første, der tømmer sin hånd, vinder runden og får 1 point – men runden spilles færdig, så alle får lige mange ture. Tømmer flere hånden i samme runde, får de alle 1 point.</li>
+      <li>Alle har lige mange kort, så alle får lige mange ture. Runden slutter, når alle hænder er tomme.</li>
       <li>Efter hver runde tyndes tidslinjen ud: hvert andet kort fjernes, til der kun er 4 tilbage. Alle får nye kort, og næste spiller starter den nye runde.</li>
       <li>I vælger antal runder ved start. Flest point efter sidste runde vinder; står det lige, vinder den med flest rigtigt placerede kort.</li>
     </ul>

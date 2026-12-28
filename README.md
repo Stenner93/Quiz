@@ -73,8 +73,9 @@ Når du ændrer filer, så hæv `CACHE`-versionen i `sw.js`.
 
 ## Tidslinje – læg begivenhederne i rækkefølge
 Tidslinjen starter med 4 begivenheder. Hver spiller får 3–6 begivenheder uden årstal og lægger på skift en af dem ind i tidslinjen:
-før, efter eller mellem kortene. Rigtigt: kortet bliver liggende. Forkert: kortet smides væk, og man trækker et nyt. Den første,
-der tømmer hånden, vinder runden (1 point; runden spilles færdig, så alle får lige mange ture). Efter hver runde tyndes tidslinjen
+før, efter eller mellem kortene. Rigtigt: kortet bliver liggende og giver point – ens 1. kort i runden giver 1 point, 2. kort 2,
+3. kort 3 osv., uanset om man svarede forkert før. Forkert: kortet smides væk uden point og uden nyt kort. Runden slutter, når
+alle hænder er tomme. Efter hver runde tyndes tidslinjen
 ud – hvert andet kort fjernes, til der kun er 4 tilbage – og alle får nye kort. Man vælger 1–5 runder; flest point vinder.
 Kortene viser kun årstal, og samme årstal tæller altid som rigtigt.
 Alle kort har samme størrelse, også billedkort. Tryk på et kort på tidslinjen for at se det stort med årstal og billedkreditering;
@@ -88,7 +89,7 @@ Kortene ligger i `kort/tidslinje.js` (begivenheder fra appens egne årstalsspør
 Hvert kort har ét spørgsmål og 10 svar placeret i en krans. Spillerne peger på skift på et svar:
 rigtigt giver et point i runden, forkert koster rundens point, og man kan altid passe og gemme sine point.
 Første til 30 point vinder (standard) – eller vælg 15, 20, 40, 50 eller 60 point.
-Når et kort er slut, kan man gætte gratis på de resterende svar (tæller ikke). Sidder spillerne overfor hinanden,
+Når et kort er slut, vises de svar, ingen valgte, automatisk på kortet, før man går videre. Sidder spillerne overfor hinanden,
 kan skærmen automatisk vende sig mod den, der har tur (vælges ved opsætningen: ⬇ her / ⬆ overfor). Kortene ligger i `kort/`:
 - `kort/alm.js` – almen viden
 - `kort/temaer.js` + `kort/flere.js` + `kort/runde6.js` – kort til hvert tema

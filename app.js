@@ -856,7 +856,7 @@ function init() {
   $('#krGoBtn').onclick = () => krSetup();
   $('#krResume').onclick = () => { const g = store.get('kr_game', null); if (g) { KR = g; KR.free = KR.free || {}; krUndo = []; krShow(); } };
   $('#tlGoBtn').onclick = () => tlSetup();
-  $('#tlResume').onclick = () => { const g = store.get('tl_game', null); if (g) { if (!g.rounds) Object.assign(g, { rounds: 1, round: 1, starter: 0, hand: 4, winners: [] }); g.players.forEach(p => p.pts = p.pts || 0); TLG = g; tlUndo = []; tlShow(); } };
+  $('#tlResume').onclick = () => { const g = store.get('tl_game', null); if (g) { if (!g.rounds) Object.assign(g, { rounds: 1, round: 1, starter: 0, hand: 4, winners: [] }); g.players.forEach(p => { p.pts = p.pts || 0; p.k = p.k || 0; p.rp = p.rp || 0; }); TLG = g; tlUndo = []; tlShow(); } };
   document.querySelectorAll('[data-home]').forEach(b => b.onclick = goHome);
   document.querySelectorAll('#srcSeg button').forEach(b => b.onclick = () => { settings.source = b.dataset.src; store.set(K_SET, settings); renderSetup(); });
   $('#startBtn').onclick = async () => {

@@ -33,14 +33,14 @@ const check = (ok, msg) => { console.log((ok ? '  ✓ ' : '  ✗ ') + msg); if (
     await p.evaluate(() => goHome());
     check(await p.isVisible('#sjResume'), 'forsiden viser "Fortsæt" for Stjernejagt');
 
-    // Quizisk Roulette: spil et kort færdigt med pas og gratis gæt
+    // Quizisk Roulette: spil et kort færdigt med pas
     await p.click('#krGoBtn'); await p.click('#krGo'); await p.waitForTimeout(300);
     check(await p.isVisible('#kransen'), 'rouletten starter');
     while (await p.evaluate(() => KR.phase === 'play')) { await p.click('#krPass'); await p.waitForTimeout(50); }
     await p.waitForTimeout(500);
-    const free = await p.$('#krFree');
-    if (free) { await free.click(); const i = await p.evaluate(() => KR.card.items.findIndex((_, i) => !KR.res[i])); await p.click(`.kitem[data-i="${i}"]`); await p.click('#krFRev'); await p.click('#krFOk'); }
-    check(await p.evaluate(() => KR.players.every(x => x.score === 0)), 'rouletten: pas og gratis gæt giver ingen point');
+    check(await p.evaluate(() => KR.players.every(x => x.score === 0)), 'rouletten: pas giver ingen point');
+    check(await p.evaluate(() => !document.getElementById('krFree') && document.querySelectorAll('.kitem .ka').length === KR.card.items.length), 'rouletten: de resterende svar vises automatisk, når alle har passet');
+    await p.click('#krLook');
     // tekst må ikke klippes i boblerne (alle kort)
     const clipped = await p.evaluate(() => {
       let bad = 0; const keep = KR.card;
@@ -76,6 +76,7 @@ const check = (ok, msg) => { console.log((ok ? '  ✓ ' : '  ✗ ') + msg); if (
       if (await p.evaluate(() => TLG.round) !== r0) { await p.waitForTimeout(1400); check(await p.evaluate(() => TLG.line.length === 4), 'Tidslinje: udtyndet til 4 kort efter runden'); await p.evaluate(() => closeModal()); }
     }
     check(await p.evaluate(() => TLG.phase === 'over' && TLG.winners[0] === 0), 'Tidslinje: rigtig vinder efter sidste runde');
+    check(await p.evaluate(() => TLG.players[0].pts === 2 * (1 + 2 + 3 + 4)) && turns === 2 * 4 * await p.evaluate(() => TLG.players.length), 'Tidslinje: kort nr. k giver k point, og forkert giver intet nyt kort');
     check(await p.evaluate(() => TLG.line.map(tlById).every((c, i, a) => !i || tlCmp(a[i - 1], c) <= 0)), 'Tidslinje: tidslinjen er sorteret');
     check(await p.evaluate(() => new Set(TLG.line.concat(TLG.deck, TLG.discard, ...TLG.players.map(x => x.hand)).map(id => tlKeyText(tlById(id)))).size
       === TLG.line.concat(TLG.deck, TLG.discard, ...TLG.players.map(x => x.hand)).length), 'Tidslinje: ingen dubletter i spillet');

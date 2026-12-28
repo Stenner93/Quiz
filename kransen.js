@@ -104,7 +104,7 @@ function krAdvance() {
   }
 }
 function krEndCard() {
-  KR.phase = 'cardend';
+  KR.phase = 'cardend'; KR.revealAll = true;           // vis automatisk de svar, ingen valgte
   const top = Math.max(...KR.players.map(p => p.score));
   if (top >= KR.target) {
     const leaders = KR.players.filter(p => p.score === top);
@@ -288,10 +288,11 @@ function krShowEnd() {
   setTimeout(() => {
     openModal(`<div class="qbody"><div class="mtitle">Kortet er slut</div>
       <div class="mtext">Stillingen: ${lead.map(p => `<b>${esc(p.name)}</b> ${p.score}`).join(' · ')}</div>
+      ${KR.card.items.some((_, i) => !KR.res[i]) ? '<div class="mtext">De svar, I ikke valgte, vises nu på kortet.</div>' : ''}
       ${left ? `<div class="mtext">Der er ${left} svar tilbage. I kan gætte på dem ét ad gangen – det tæller ikke i pointene.</div>` : ''}
       <div class="row center">${left ? `<button class="btn primary big" id="krFree">Gæt gratis</button>` : ''}
-        <button class="btn ${left ? '' : 'primary '}big" id="krNext">Næste kort</button>
-        ${left ? '' : `<button class="btn big" id="krLook">Se svarene</button>`}</div></div>`);
+        ${left ? '' : `<button class="btn primary big" id="krLook">Se svarene</button>`}
+        <button class="btn big" id="krNext">Næste kort</button></div></div>`);
     $('#krNext').onclick = () => { krSnap(); closeModal(); krNextCard(); krRender(); };
     const fr = document.getElementById('krFree'); if (fr) fr.onclick = closeModal;
     const lk = document.getElementById('krLook'); if (lk) lk.onclick = closeModal;
@@ -308,7 +309,7 @@ function krRules() {
       <li>Forkert svar: man mister alle point fra dette kort og kan ikke svare mere på kortet. (Point fra tidligere kort beholder man.)</li>
       <li>Pas: man beholder kortets point, men kan ikke svare mere på kortet.</li>
       <li>Kortet slutter, når alle 10 svar er brugt, eller når alle har sagt pas eller er ude. Så lægges pointene sammen.</li>
-      <li><b>Gratis gæt:</b> Når kortet er slut, kan I gætte på de svar, der er tilbage, ét ad gangen. Det tæller ikke i pointene – eller I kan gå direkte videre til næste kort.</li>
+      <li>Når kortet er slut, vises de svar, ingen valgte, automatisk på kortet. Tryk så på "Næste kort".</li>
       <li>Næste kort startes af spilleren efter den, der startede sidst. Standard er at spille til <b>30 point</b> – eller kortere (15–20) eller længere (40–60).</li>
     </ul>
     <div class="row center"><button class="btn primary" onclick="closeModal()">OK</button></div></div>`);
