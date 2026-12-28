@@ -343,6 +343,11 @@ details.adv[open] summary{margin-bottom:14px}
 .tlzoom{display:flex;flex-direction:column}
 .tlzoom .zpic{background:var(--bg0);border-radius:24px 24px 0 0;display:flex;justify-content:center}
 .tlzoom .zpic img{display:block;max-width:100%;max-height:min(56vh,460px);object-fit:contain}
+.tlzoom .zpic.kgpz{position:relative;overflow:hidden;touch-action:none;cursor:zoom-in}
+.tlzoom .zpic.kgpz.zoomed{cursor:grab}
+.tlzoom .zpic.kgpz img{max-height:min(68vh,640px);transform-origin:center;user-select:none;-webkit-user-select:none;will-change:transform}
+.kgpzbtn{position:absolute;right:10px;bottom:10px;display:flex;gap:8px}
+.kgpzbtn .btn{width:46px;height:46px;font-size:22px;padding:0;background:rgba(10,12,20,.75)}
 .tlzoom .zmeta{display:flex;align-items:center;gap:10px;font-family:var(--fd);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
 .tlzoom .zmeta span{font-family:var(--fb);letter-spacing:0;text-transform:none;color:var(--mut2)}
 .tlzoom .zyear{font-family:var(--fd);font-size:44px;font-weight:700;line-height:1;color:#fff}

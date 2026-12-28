@@ -90,6 +90,11 @@ const check = (ok, msg) => { console.log((ok ? '  ✓ ' : '  ✗ ') + msg); if (
     const ts0 = await p.textContent('#kgTimer'); await p.click('#kgTimer');
     check(ts0 !== await p.textContent('#kgTimer'), 'Kort & godt: timeglasset kan slås til/fra undervejs');
     await p.click('#kgTimer');
+    await p.click('#kgPhoto'); await p.waitForTimeout(200);
+    const zb = await p.locator('.tlzoom .zpic').boundingBox();
+    await p.mouse.move(zb.x + zb.width / 2, zb.y + zb.height / 2); await p.mouse.wheel(0, -300); await p.waitForTimeout(100);
+    check(await p.evaluate(() => /scale\((?!1\))/.test(document.querySelector('.tlzoom .zpic img').style.transform)), 'Kort & godt: det store foto kan zoomes');
+    await p.click('.kgpzbtn [data-z="0.625"]'); await p.click('#kgZClose');
     let kgTurns = 0;
     while (await p.evaluate(() => KGG.phase !== 'end') && kgTurns < 40) {
       const me = await p.evaluate(() => KGG.turn);

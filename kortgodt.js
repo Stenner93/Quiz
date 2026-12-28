@@ -339,9 +339,51 @@ function kgZoomPhoto() {
   const c = kgPlace(KGG.card), known = KGG.phase !== 'place';
   openModal(`<div class="tlzoom"><div class="zpic"><img src="${kgImg(c.id)}" alt="${known ? esc(c.n) : 'Foto af et sted'}"></div>
     <div class="qbody">${known ? `<div class="qtext">${esc(c.n)}</div><div class="zmeta">${esc(c.by)}</div>` : '<div class="zmeta">Hvad er det – og hvor ligger det?</div>'}
-      <div class="hint">Foto: ${esc(c.cr)} · Wikimedia Commons</div>
+      <div class="hint">Knib, dobbelttryk eller brug +/– for at zoome · Foto: ${esc(c.cr)} · Wikimedia Commons</div>
       <div class="row"><button class="btn primary" id="kgZClose" style="flex:1">Luk</button></div></div></div>`);
   $('#kgZClose').onclick = closeModal;
+  kgPicZoom($('.tlzoom .zpic'));
+}
+/* Zoom i det store foto: knib, dobbelttryk, scrollhjul og +/–; træk for at flytte, når der er zoomet ind. */
+function kgPicZoom(box) {
+  const img = box && box.querySelector('img'); if (!img) return;
+  box.classList.add('kgpz');
+  box.insertAdjacentHTML('beforeend', '<div class="kgpzbtn"><button class="btn icon" data-z="1.6" aria-label="Zoom ind">+</button><button class="btn icon" data-z="0.625" aria-label="Zoom ud">–</button></div>');
+  let z = 1, x = 0, y = 0, g = null, lastTap = 0;
+  const P = new Map();
+  const clamp = () => {
+    z = Math.min(6, Math.max(1, z));
+    const mx = (img.offsetWidth * (z - 1)) / 2, my = (img.offsetHeight * (z - 1)) / 2;
+    x = Math.min(mx, Math.max(-mx, x)); y = Math.min(my, Math.max(-my, y));
+    img.style.transform = `translate(${x}px,${y}px) scale(${z})`;
+    box.classList.toggle('zoomed', z > 1.01);
+  };
+  const zoomAt = (f, cx, cy) => { // cx/cy: punkt i forhold til billedets midte
+    const nz = Math.min(6, Math.max(1, z * f)), k = nz / z;
+    x = cx - (cx - x) * k; y = cy - (cy - y) * k; z = nz; clamp();
+  };
+  const rel = e => { const r = box.getBoundingClientRect(); return [e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2]; };
+  box.querySelectorAll('[data-z]').forEach(b => b.onclick = ev => { ev.stopPropagation(); zoomAt(+b.dataset.z, 0, 0); });
+  img.addEventListener('dragstart', e => e.preventDefault());
+  box.addEventListener('wheel', e => { e.preventDefault(); const [cx, cy] = rel(e); zoomAt(e.deltaY < 0 ? 1.25 : 0.8, cx, cy); }, { passive: false });
+  box.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    box.setPointerCapture(e.pointerId); P.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (P.size === 2) { const [a, b] = [...P.values()]; g = { t: 'pinch', d: Math.hypot(a.x - b.x, a.y - b.y) }; }
+    else { g = { t: 'pan', x: e.clientX, y: e.clientY };
+      const now = Date.now(); if (now - lastTap < 300) { const [cx, cy] = rel(e); if (z > 1.01) { z = 1; x = y = 0; clamp(); } else zoomAt(2.5, cx, cy); lastTap = 0; } else lastTap = now; }
+  });
+  box.addEventListener('pointermove', e => {
+    if (!P.has(e.pointerId) || !g) return;
+    P.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (g.t === 'pinch' && P.size === 2) {
+      const [a, b] = [...P.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+      const r = box.getBoundingClientRect(), cx = (a.x + b.x) / 2 - r.left - r.width / 2, cy = (a.y + b.y) / 2 - r.top - r.height / 2;
+      if (g.d > 0) zoomAt(d / g.d, cx, cy); g.d = d;
+    } else if (g.t === 'pan' && z > 1.01) { x += e.clientX - g.x; y += e.clientY - g.y; g.x = e.clientX; g.y = e.clientY; clamp(); }
+  });
+  const up = e => { P.delete(e.pointerId); if (P.size === 1) { const [a] = [...P.values()]; g = { t: 'pan', x: a.x, y: a.y }; } else if (!P.size) g = null; };
+  box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
 }
 function kgShowEnd() {
   const W = (KGG.winners || []).map(i => KGG.players[i]);
