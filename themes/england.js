@@ -377,6 +377,7 @@ window.THEMES.push({
   [3, 'Hvilket Monty Python-medlem lavede senere "Fawlty Towers"?', 'John Cleese', 2],
 
   [3, 'Hvem spillede James Bond fra 2006 til 2021?', 'Daniel Craig', 1],
+  [3, 'Hvem blev i november 2026 præsenteret som den nye James Bond?', 'Robert Pattinson', 1],
   [3, 'Hvilken dansker spillede skurken Le Chiffre i "Casino Royale"?', 'Mads Mikkelsen', 1],
   [3, 'Hvem er forsanger i Coldplay?', 'Chris Martin', 1],
   [3, 'Hvilket band fra Oxford udgav "OK Computer" i 1997?', 'Radiohead', 2],

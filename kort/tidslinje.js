@@ -575,6 +575,12 @@ T('alm', 'One World Trade Center åbner', 2014);
 T('alm', 'Gotthard-basistunnelen i Schweiz åbner', 2016);
 T('alm', 'Notre-Dame i Paris brænder', 2019);
 T('alm', 'Notre-Dame genåbner efter branden', 2024);
+T('alm', 'USA tager Venezuelas præsident Nicolás Maduro til fange', '2026-01-03');
+T('alm', 'Danmark vinder EM i håndbold for herrer i Herning', '2026-02-01');
+T('alm', 'Artemis II sender astronauter længere ud i rummet end nogensinde', '2026-04-06');
+T('alm', 'Jonas Vingegaard vinder Giro d’Italia', '2026-05-31');
+T('alm', 'Spanien vinder VM i fodbold', '2026-07-19');
+T('alm', 'Computerspillet GTA 6 udkommer', '2026-11-19');
 
 // ---------- BILLEDKORT: kunst og bygværker (sæt 'kunst') ----------
 // Malerier: årstal = hvornår maleriet blev malet (færdigt). Bygværker: hvornår det stod færdigt/blev indviet.

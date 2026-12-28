@@ -453,6 +453,7 @@ window.THEMES.push({
   [0, 'Hvad måles internethastighed typisk i?', 'Megabit pr. sekund (Mbit/s)', 1],
   [0, 'Hvad er forskellen på upload og download?', 'Upload sender data fra dig; download henter data til dig', 1],
   [0, 'Hvad er et "mesh-netværk" derhjemme?', 'Flere trådløse enheder, der sammen dækker hele hjemmet med Wi-Fi', 3],
+  [0, 'Hvor stor en bøde gav EU-Kommissionen TikTok i december 2026 for vanedannende design?', 'Ca. 1,9 mia. euro (1,91 mia.)', 3],
   [1, 'Hvad er et "bundkort"?', 'Computerens hovedprintkort, som alle komponenter sættes i', 1],
   [1, 'Hvad gør en strømforsyning i en computer?', 'Omsætter stikkontaktens strøm til de spændinger, komponenterne skal bruge', 2],
   [1, 'Hvad måles en processors hastighed traditionelt i?', 'Gigahertz (GHz)', 2],
@@ -598,5 +599,6 @@ window.THEMES.push({
   [5, 'Hvad er "Backus–Naur-form", som danske Peter Naur har lagt navn til?', 'En notation til at beskrive programmeringssprogs grammatik', 3],
   [5, 'Hvad hedder DTU’s/KU’s kendte kvanteforskningssted opkaldt efter en nobelprismodtager?', 'Niels Bohr Institutet', 2],
   [5, 'Hvilken dansk virksomhed laver AI, der hjælper med at genkende hjertestop i 112-opkald?', 'Corti', 3],
+  [5, 'Hvilket James Bond-spil udgav danske IO Interactive i maj 2026?', '007 First Light', 2],
   ],
 });
