@@ -252,7 +252,7 @@ window.THEMES.push({
   [1, 'Hvad var kodenavnet på Hvidstengruppens modtageplads ved Allestrup?', 'Mustard Point', 3],
   [1, 'Hvilken SOE-agent fik kroejer Marius Fiil til at danne en modtagegruppe?', 'Ole Geisler', 3],
   [1, 'Hvad hed den kendte sabotagegruppe i Odense?', 'Valthergruppen', 3],
-  [1, 'Hvilken nordirsk-født modstandskvinde fra Lolland døde i tysk fængsel i 1945?', 'Monica Wichfeld', 3],
+  [1, 'Hvilken modstandskvinde fra Lolland, opvokset i Nordirland, døde i tysk fængsel i 1945?', 'Monica Wichfeld', 3],
   [1, 'Hvem afløste Ole Kiilerich som redaktør af Frit Danmark?', 'Kate Fleron', 3],
   [1, 'Hvilken organisation fragtede våben og flygtninge over Øresund og blev drevet af studerende?', 'Studenternes Efterretningstjeneste', 3],
   [1, 'Hvor fik modstandsbevægelsen sine våben fra?', 'Fra England (nedkastninger) og Sverige', 1],

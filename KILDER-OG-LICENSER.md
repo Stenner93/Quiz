@@ -220,7 +220,7 @@ Fotos fra [Wikimedia Commons](https://commons.wikimedia.org), mest hovedbilledet
 | kg/nyborgslot.jpg | Nyborg Slot – NyborgSlot.JPG | Elgaard | CC BY-SA 4.0 | [link](https://commons.wikimedia.org/wiki/File:NyborgSlot.JPG) |
 | kg/valdemars.jpg | Valdemars Slot – Valdemars Slot TRS 060930 258.jpg | Trond Strandsberg | CC BY-SA 3.0 | [link](https://commons.wikimedia.org/wiki/File:Valdemars_Slot_TRS_060930_258.jpg) |
 | kg/aeroskobing.jpg | Ærøskøbing – DNK Aeroskobing Gyden 01.jpg | -wuppertaler | CC BY-SA 4.0 | [link](https://commons.wikimedia.org/wiki/File:DNK_Aeroskobing_Gyden_01.jpg) |
-| kg/hcahus.jpg | H.C. Andersens Hus – H.C.Andersen Museum.jpg | MPhernambucq | CC BY-SA 4.0 | [link](https://commons.wikimedia.org/wiki/File:H.C.Andersen_Museum.jpg) |
+| kg/hcahus.jpg | H.C. Andersens Hus – HansChristianAndersen House.jpg | Elgaard | CC BY-SA 3.0 | [link](https://commons.wikimedia.org/wiki/File:HansChristianAndersen_House.jpg) |
 | kg/hcabarndom.jpg | H.C. Andersens Barndomshjem – Denmark-odense-hans christian andersen-childhood home.jpg | Kåre Thor Olsen | CC BY-SA 3.0 | [link](https://commons.wikimedia.org/wiki/File:Denmark-odense-hans_christian_andersen-childhood_home.jpg) |
 | kg/fynskelandsby.jpg | Den Fynske Landsby – Den Fynske Landsby - bindingsværkshus.jpg | chocoborama | CC BY 2.0 | [link](https://commons.wikimedia.org/wiki/File:Den_Fynske_Landsby_-_bindingsv%C3%A6rkshus.jpg) |
 | kg/knudskirke.jpg | Sankt Knuds Kirke – Saint Canute's Cathedral.jpg | Samuel Damon | CC BY-SA 4.0 | [link](https://commons.wikimedia.org/wiki/File:Saint_Canute%27s_Cathedral.jpg) |
