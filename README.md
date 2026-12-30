@@ -83,7 +83,7 @@ på hånden (samme slags kort, men uden årstal) vælger første tryk kortet, og
 
 Alle tre spil kan vende skærmen mod den spiller, der har tur (⬇ her / ⬆ overfor vælges i den fælles spillerliste),
 og funktionen kan slås til og fra undervejs med knappen "⟲ Vend skærm" i spillets topbjælke.
-Med vend skærm til får spilleren i den anden ende af bordet en lille stribe i sin side af skærmen, vendt mod sig: i Stjernejagt spørgsmål og svar med det samme (så modspilleren kan dømme), i Quizisk Roulette spørgsmålet, det valgte felt med svaret og de viste svar, og i Tidslinje det valgte kort og resultatet med årstal.
+Med vend skærm til får spilleren i den anden ende af bordet en lille stribe i sin side af skærmen, vendt mod sig: i Stjernejagt spørgsmålet og – når der er trykket "Vis svar" – svaret, i Quizisk Roulette spørgsmålet, det valgte felt (svaret først, når det vises) og de viste svar, og i Tidslinje det valgte kort og resultatet med årstal.
 Kortene ligger i `kort/tidslinje.js` (begivenheder fra appens egne årstalsspørgsmål, rouletten, Danmarkshistoriens kanon og Wikidata), spillet i `tidslinje.js`.
 
 ## Quizisk Roulette – et andet spil i samme app (koden hedder stadig `kransen`)

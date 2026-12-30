@@ -362,12 +362,12 @@ function sjOrient() {
   if (S) setFlipBtn(document.getElementById('sjFlipBtn'), !!S.flip);
   sjOpp();
 }
-// modspillerens felt i Stjernejagt: spørgsmål og svar med det samme, så modspilleren kan dømme
+// modspillerens felt i Stjernejagt: først kun spørgsmålet – svaret vises først, når der er trykket "Vis svar"
 function sjOpp() {
   const q = S && S.q;
   const on = !!S && !!S.flip && !$('#game').classList.contains('hidden') && S.phase === 'question' && !!q && q.source === 'app' && !!q.item && oppAcross(S.players, S.current);
   oppView(on, on && `${oppHead(`${esc(CATS[q.cat].name)} · <b>${esc(cur().name)}</b> svarer`, CATS[q.cat].color)}
-    <div class="oppq">${esc(q.item.q)}</div><div class="oppa"><b>Svar</b>${esc(q.item.a)}</div>`);
+    <div class="oppq">${esc(q.item.q)}</div>${q.revealed ? `<div class="oppa"><b>Svar</b>${esc(q.item.a)}</div>` : ''}`);
 }
 function render() {
   setTimeout(sjOrient, 0);

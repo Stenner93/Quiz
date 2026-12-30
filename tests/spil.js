@@ -32,8 +32,9 @@ const check = (ok, msg) => { console.log((ok ? '  ✓ ' : '  ✗ ') + msg); if (
     check(await p.evaluate(() => S.phase === 'move'), 'Stjernejagt: slag giver valg af felt');
     // vend skærm: modspilleren overfor får spørgsmål og svar i sin ende af skærmen
     check(await p.evaluate(() => { S.flip = true; ask(0, 'normal'); if (S.q.source !== 'app') loadAppQuestion(); render(); showQuestion();
-      const e = document.getElementById('opp'); const a = e.classList.contains('show') && e.textContent.includes(S.q.item.a);
-      S.flip = false; sjOrient(); const b = !e.classList.contains('show'); closeModal(); S.phase = 'roll'; render(); return a && b; }), 'Stjernejagt: modspillerens felt viser spørgsmål og svar, kun med vend skærm');
+      const e = document.getElementById('opp'); const a0 = e.classList.contains('show') && e.textContent.includes(S.q.item.q) && !e.querySelector('.oppa');
+      document.getElementById('revBtn').click(); const a = a0 && e.textContent.includes(S.q.item.a);
+      S.flip = false; sjOrient(); const b = !e.classList.contains('show'); closeModal(); S.phase = 'roll'; render(); return a && b; }), 'Stjernejagt: modspillerens felt viser spørgsmålet, svaret først efter "Vis svar", kun med vend skærm');
     await p.evaluate(() => goHome());
     check(await p.isVisible('#sjResume'), 'forsiden viser "Fortsæt" for Stjernejagt');
 

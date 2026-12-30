@@ -140,7 +140,7 @@ function krOrient() {
   setFlipBtn($('#krFlipBtn'), !!KR.flip);
   krOpp();
 }
-// modspillerens felt i rouletten: spørgsmålet, det valgte felt (med svaret, så bordet kan dømme) og de svar, der er vist
+// modspillerens felt i rouletten: spørgsmålet, det valgte felt (svaret først, når det er vist) og de svar, der er vist
 let KR_OPP = null;
 function krOpp() {
   const on = !!KR && !!KR.flip && !$('#kransen').classList.contains('hidden') && oppAcross(KR.players, KR.turn);
@@ -284,7 +284,7 @@ window.addEventListener('resize', () => { if (KR && !$('#kransen').classList.con
 
 function krAsk(i) {
   const c = KR.card, it = c.items[i], p = KR.players[KR.turn];
-  KR_OPP = { i, show: c.type !== 'yn' }; krOpp();
+  KR_OPP = { i, show: false }; krOpp();   // svaret vises først, når det vises på skærmen
   const unpick = () => { KR_OPP = null; closeModal(); krOpp(); };
   const face = krFace(c, it, false), faceA = krFace(c, it, true);
   const flag = `<button class="btn link" id="krFlag">⚑ Markér kortet</button>`;
@@ -309,6 +309,7 @@ function krAsk(i) {
       <div class="row center"><button class="btn primary big" id="krRev">Vis svar</button></div>
       <div class="row center"><button class="btn link" id="krCancel">Fortryd valget</button>${flag}</div></div>`);
     $('#krRev').onclick = () => {
+      KR_OPP.show = true; krOpp();
       openModal(`<div class="qbody"><div class="mtext"><b>${esc(p.name)}</b> · ${esc(c.q)}</div>${faceA}
         <div class="qans"><b>Svar</b>${esc(String(it.a))}${krNote(c, it) ? `<small> – ${esc(krNote(c, it))}</small>` : ''}</div>
         <div class="qbtns"><button class="btn bad" id="krNo">✗ Forkert</button><button class="btn ok" id="krYes">✓ Rigtigt</button></div></div>`);
