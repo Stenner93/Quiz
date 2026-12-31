@@ -49,7 +49,7 @@ og hvert spørgsmål er mærket let, middel eller svær:
 - **Klassisk musik** (555) – begynderniveau: komponister, kendte værker, orkestret, en hel operakategori, ballet, begreber og dansk musik
 - **IT & tech** (577) – internettet, computere, software, tech-giganter, sikkerhed og AI samt dansk IT
 - **London & England** (504) – London, historie og kongehus, sport, musik/film/tv, litteratur og kultur samt hverdagsliv
-- **2026** (124) – året der gik: Danmark & Odense, dansk politik, verden, cykelsport, sport samt kultur & tech. Har også 8 kort i Quizisk Roulette
+- **2026** (255) – året der gik: Danmark & Odense, dansk politik & valget, verden & valg, sport & cykling, kultur & underholdning samt tech, rum & natur. Har også 20 kort i Quizisk Roulette
 
 Temaerne ligger i `themes/` og bygger på Wikipedia og Lex.dk. Fysiske kort kan kun bruges med almen viden.
 
