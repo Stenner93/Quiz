@@ -308,7 +308,7 @@ function tlRules() {
 function tlMenu() {
   openModal(`<div class="qbody"><div class="mtitle">Menu</div>
     <div class="row center"><button class="btn" id="tlM1">Fortsæt</button><button class="btn" id="tlM2">Regler</button>
-      <button class="btn" id="tlM5">⟲ Vend skærmen</button><button class="btn" id="tlM4">Forsiden</button></div></div>`);
+      <button class="btn" id="tlM5">⟲ Vend skærmen</button>${fsMenuBtn()}<button class="btn" id="tlM4">Forsiden</button></div></div>`);
   $('#tlM1').onclick = closeModal; $('#tlM2').onclick = tlRules; $('#tlM4').onclick = tlHome;
   $('#tlM5').onclick = () => { TLG.flipX = !TLG.flipX; tlSave(); closeModal(); tlRender(); };
 }

@@ -72,6 +72,9 @@ h2{font-family:var(--fd);font-size:18px;font-weight:700;margin-bottom:12px;color
   .gb{padding:0 10px;font-size:13px}
 }
 @media (max-width:520px){ .gbar .gtitle,.gb .gl{display:none} .gbar .gbtns{gap:6px} .gb{padding:0 9px} }
+.gb .gi{display:none}
+.gb.fsb{font-size:17px;padding:0 10px}
+@media (max-width:430px){ .gb .gs{display:none} .gb .gi{display:inline} .gbar{gap:6px;padding:0 8px} .gbar .gbtns{gap:5px} .gb{padding:0 0;min-width:38px} }
 @media (orientation:portrait){ .gpanel .hint{grid-column:1/-1} #tlPlayers .kstat{display:none} }
 
 /* ---------- spillerkort (fælles) ---------- */
@@ -375,12 +378,13 @@ details.adv[open] summary{margin-bottom:14px}
 /* =========================================================
    Vend skærmen mod den, der har tur (alle tre spil)
    ========================================================= */
-#game,#kransen,#tidslinje,#mbox,#dbox{transition:transform .45s ease}
-body.sjflip #game,body.krflip #kransen,body.tlflip #tidslinje{transform:rotate(180deg)}
+#game,#kransen,#tidslinje,#kortgodt,#mbox,#dbox{transition:transform .45s ease}
+body.sjflip #game,body.krflip #kransen,body.tlflip #tidslinje,body.kgflip #kortgodt{transform:rotate(180deg)}
 body.sjflip:has(#game:not(.hidden)) #mbox,body.sjflip:has(#game:not(.hidden)) #dbox,
 body.krflip:has(#kransen:not(.hidden)) #mbox,body.krflip:has(#kransen:not(.hidden)) #dbox,
-body.tlflip:has(#tidslinje:not(.hidden)) #mbox,body.tlflip:has(#tidslinje:not(.hidden)) #dbox{transform:rotate(180deg)}
-@media (prefers-reduced-motion:reduce){#game,#kransen,#tidslinje,#mbox,#dbox{transition:none}}
+body.tlflip:has(#tidslinje:not(.hidden)) #mbox,body.tlflip:has(#tidslinje:not(.hidden)) #dbox,
+body.kgflip:has(#kortgodt:not(.hidden)) #mbox,body.kgflip:has(#kortgodt:not(.hidden)) #dbox{transform:rotate(180deg)}
+@media (prefers-reduced-motion:reduce){#game,#kransen,#tidslinje,#kortgodt,#mbox,#dbox{transition:none}}
 
 /* ---------- Kort & godt ---------- */
 #kortgodt .gbody{align-items:stretch}
@@ -444,7 +448,7 @@ body.tlflip:has(#tidslinje:not(.hidden)) #mbox,body.tlflip:has(#tidslinje:not(.h
 #opp{display:none;position:fixed;left:0;right:0;top:0;height:var(--opph);z-index:70;transform:rotate(180deg);
   background:var(--raised);border-bottom:1px solid var(--line3);box-shadow:0 6px 24px rgba(0,0,0,.45);overflow-y:auto;transition:transform .45s ease}
 #opp.show{display:block}
-body.sjflip #opp,body.krflip #opp,body.tlflip #opp{top:auto;bottom:0;transform:none;border-bottom:0;border-top:1px solid var(--line3)}
+body.sjflip #opp,body.krflip #opp,body.tlflip #opp,body.kgflip #opp{top:auto;bottom:0;transform:none;border-bottom:0;border-top:1px solid var(--line3)}
 .oppin{max-width:760px;margin:0 auto;padding:10px 16px 12px;display:flex;flex-direction:column;gap:6px}
 .opphd{font-size:.8rem;color:var(--mut2);letter-spacing:.02em;border-left:4px solid var(--c,var(--gold));padding-left:8px}
 .oppq{font-weight:700;font-size:1.02rem;line-height:1.3}
@@ -458,5 +462,66 @@ body.sjflip #opp,body.krflip #opp,body.tlflip #opp{top:auto;bottom:0;transform:n
 .oppimg{height:22px;width:auto;max-width:34px;border-radius:4px;object-fit:cover;vertical-align:middle;fill:currentColor}
 body.oppon .gscreen:not(.hidden){padding-top:var(--opph)}
 body.oppon #modal,body.oppon #dialog{padding-top:calc(var(--opph) + 12px)}
-body.oppon.sjflip #modal,body.oppon.sjflip #dialog,body.oppon.krflip #modal,body.oppon.krflip #dialog,body.oppon.tlflip #modal,body.oppon.tlflip #dialog{padding-top:16px;padding-bottom:calc(var(--opph) + 12px)}
+body.oppon.sjflip #modal,body.oppon.sjflip #dialog,body.oppon.krflip #modal,body.oppon.krflip #dialog,body.oppon.tlflip #modal,body.oppon.tlflip #dialog,body.oppon.kgflip #modal,body.oppon.kgflip #dialog{padding-top:16px;padding-bottom:calc(var(--opph) + 12px)}
 @media (prefers-reduced-motion:reduce){#opp{transition:none}}
+
+/* Kort & godt i modspillerens felt: fotoet til venstre, teksten til højre */
+.oppkg{display:flex;gap:12px;align-items:flex-start}
+.oppkg .oppph{flex:none;width:min(34vw,200px);aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:var(--sunk)}
+.oppkgt{min-width:0;flex:1;display:flex;flex-direction:column;gap:6px}
+.oppkgt .oppq small{font-weight:500;color:var(--mut2);font-size:.85rem}
+
+/* ---------- telefon ---------- */
+/* modspillerens felt fylder mindre på en telefon */
+@media (max-width:600px) and (orientation:portrait){ :root{--opph:min(20vh,150px)} .oppkg .oppph{width:min(30vw,130px)} }
+/* Tidslinje på højkant: siden ruller inde i spillet, så top-bjælken bliver stående */
+@media (orientation:portrait){ #tidslinje .gbody{overflow-y:auto} #tidslinje .tlmain{flex:none} #tlBoard{min-height:220px;flex:none} }
+/* telefon på langs (lav skærm): mindre bjælke, smallere stillings-panel, mindre kort – hånden skal kunne ses */
+@media (max-height:520px) and (orientation:landscape){
+  :root{--gbar:46px;--panel:230px;--opph:min(30vh,104px)}
+  .gb{height:34px}
+  .gbody{padding:8px 12px;gap:12px}
+  .oppin{padding:6px 14px 8px;gap:4px}
+  .oppkg .oppph{width:120px}
+  #tlBoard{min-height:0;padding:22px 6px 6px}
+  #tlBoard::before,#tlBoard::after{top:7px}
+  #tlInfo{margin-top:4px}
+  .tlmain{gap:6px}
+  .tlcard{--tlw:100px;--tlh:112px}
+  .tlcard .tly{font-size:20px}
+  .tlcard .tly::after{margin:5px 0 4px}
+  .tlcard .tlt{font-size:11.5px;-webkit-line-clamp:3}
+  .tlhandwrap .eyebrow{display:none}
+  #tlHand{padding-top:4px;gap:8px;overflow-x:auto;justify-content:flex-start}
+  #tlHand .tlcard{--tlw:112px;--tlh:96px}
+  #tlHand .tlcard .tlx{padding:8px}
+  #tlHand .tlcard .tlt{font-size:12.5px;-webkit-line-clamp:4}
+  #tlHand .tlcard.sel{transform:translateY(-4px)}
+  #tlPlayers{gap:8px}
+  #tlPlayers .pcard{padding:8px 10px}
+  #tlPlayers .kstat{display:none}
+  #kgPanel{width:min(46vw,360px)}
+  .kgturn{padding:10px;gap:8px}
+  .kgphoto{aspect-ratio:auto;height:min(34vh,150px)}
+  .kgname{font-size:19px}.kgq{font-size:16px}.kgtxt{font-size:13.5px}
+  .kgturn .btn.big{min-height:46px;font-size:16px;padding:10px 16px}
+  .kgzoom .gb{width:38px;height:38px}
+  .kghint{font-size:12px;padding:6px 10px}
+}
+/* brættet og rouletten gøres mindre, når modspillerens felt tager plads */
+body.oppon{--s:min(calc(100dvh - var(--gbar) - var(--opph) - 32px), calc(100vw - var(--panel) - 72px))}
+@media (orientation:portrait){ body.oppon{--s:min(calc(100vw - 32px), calc(100dvh - var(--gbar) - var(--opph) - 300px))} }
+@media (max-height:520px) and (orientation:landscape){
+  body.oppon{--s:min(calc(100dvh - var(--gbar) - var(--opph) - 16px), calc(100vw - var(--panel) - 40px))}
+  #tlBoard{padding:18px 4px 4px}
+  #tlLine{padding:4px 4px}
+  .tlcard{--tlw:96px;--tlh:92px}
+  .tlcard .tly{font-size:18px}
+  .tlcard .tlt{-webkit-line-clamp:2}
+  body.oppon #tlInfo{display:none}
+  body.oppon #tlHand .tlcard{--tlh:84px}
+  .kgphoto{height:min(30vh,120px)}
+  #kgTurn .kgtxt{display:none}
+  #kgHelpBtn{min-height:36px;padding:6px 12px;font-size:13px}
+}
+@media (max-height:520px) and (orientation:landscape){ #tidslinje .gbody{overflow-y:auto} }

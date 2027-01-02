@@ -374,7 +374,7 @@ function krMenu() {
   openModal(`<div class="qbody"><div class="mtitle">Menu</div>
     <div class="row center">
       <button class="btn" id="krM1">Fortsæt</button><button class="btn" id="krM2">Regler</button>
-      <button class="btn" id="krM3">Spring kortet over</button><button class="btn" id="krM5">⟲ Vend skærmen</button><button class="btn" id="krM4">Forsiden</button></div></div>`);
+      <button class="btn" id="krM3">Spring kortet over</button><button class="btn" id="krM5">⟲ Vend skærmen</button>${fsMenuBtn()}<button class="btn" id="krM4">Forsiden</button></div></div>`);
   $('#krM1').onclick = closeModal;
   $('#krM5').onclick = () => { KR.flipX = !KR.flipX; krSave(); closeModal(); krRender(); }; $('#krM2').onclick = krRules; $('#krM4').onclick = krHome;
   $('#krM3').onclick = () => { krSnap(); KR.players.forEach(p => { p.round = 0; }); closeModal(); krNextCard(); krRender(); };

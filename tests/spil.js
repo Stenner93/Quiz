@@ -138,6 +138,19 @@ const check = (ok, msg) => { console.log((ok ? '  ✓ ' : '  ✗ ') + msg); if (
       return u.filter(x => !inI(x)).length >= 20 && u.filter(inI).length >= 10; }), 'Kort & godt London: flest steder i London, resten i Storbritannien-kortet');
     check(await p.evaluate(() => { KGG.card = 'u_edinburgh'; const c = kgPlace('u_edinburgh'); KGG.phase = 'place'; KGG.guess = { x: c.x + 5, y: c.y }; kgConfirm();
       const a = KGG.hit && KGG.km > 5 && KGG.km < 30; KGG.phase = 'place'; KGG.guess = { x: 300, y: 260 }; kgConfirm(); return a && !KGG.hit && KGG.km === null; }), 'Kort & godt London: Storbritannien-kortet har sin egen målestok');
+    // vend skærm i Kort & godt: skærmen vender mod spilleren overfor, tryk på kortet rammer stadig rigtigt, og modspillerens felt viser først svaret, når det er afgjort
+    await p.evaluate(() => { KGG.flip = true; KGG.turn = 1; KGG.phase = 'place'; KGG.guess = null; kgRender(); });
+    await p.waitForTimeout(600);   // vendingen er animeret
+    check(await p.evaluate(() => {
+      const flip = document.body.classList.contains('kgflip'), e = document.getElementById('opp'), opp = e.classList.contains('show');
+      const r = kgSvg().getBoundingClientRect(), cx = r.left + r.width * .3, cy = r.top + r.height * .6; KGG.guess = kgPt(cx, cy); kgMarks();
+      const g = document.querySelector('#kgMarks circle').getBoundingClientRect(), hit = Math.abs(g.left + g.width / 2 - cx) < 2 && Math.abs(g.top + g.height / 2 - cy) < 2;
+      KGG.phase = 'quiz'; KGG.qi = 0; KGG.ord = [[0, 1, 2], [0, 1, 2], [0, 1, 2]]; kgRender();
+      const q = kgPlace(KGG.card).q[0], before = e.textContent.includes(q[0]) && !e.querySelector('.oppchip.ok');
+      kgAnswer(0); const after = !!e.querySelector('.oppchip.ok');
+      KGG.flip = false; kgRender(); const off = !e.classList.contains('show') && !document.body.classList.contains('kgflip');
+      return flip && opp && hit && before && after && off; }), 'Kort & godt: vend skærm, præcise tryk på det vendte kort og modspillerens felt i to faser');
+    check(await p.evaluate(() => ['#game', '#kransen', '#tidslinje', '#kortgodt'].every(id => document.querySelector(id + ' .gbar .fsb')) && !!document.getElementById('kgFlipBtn')), 'alle fire spil har knapper til fuld skærm og vend skærm');
     await p.evaluate(() => { closeModal(); goHome(); });
     check(!errs.length, 'ingen JavaScript-fejl' + (errs.length ? ': ' + errs.join(' | ') : ''));
     await p.close();

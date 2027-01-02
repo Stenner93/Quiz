@@ -82,9 +82,11 @@ Kortene viser kun årstal, og samme årstal tæller altid som rigtigt.
 Alle kort har samme størrelse, også billedkort. Tryk på et kort på tidslinjen for at se det stort med årstal og billedkreditering;
 på hånden (samme slags kort, men uden årstal) vælger første tryk kortet, og et tryk mere (eller på ⤢) viser det stort.
 
-Alle tre spil kan vende skærmen mod den spiller, der har tur (⬇ her / ⬆ overfor vælges i den fælles spillerliste),
+Alle fire spil kan vende skærmen mod den spiller, der har tur (⬇ her / ⬆ overfor vælges i den fælles spillerliste),
 og funktionen kan slås til og fra undervejs med knappen "⟲ Vend skærm" i spillets topbjælke.
-Med vend skærm til får spilleren i den anden ende af bordet en lille stribe i sin side af skærmen, vendt mod sig: i Stjernejagt spørgsmålet og – når der er trykket "Vis svar" – svaret, i Quizisk Roulette spørgsmålet, det valgte felt (svaret først, når det vises) og de viste svar, og i Tidslinje det valgte kort og resultatet med årstal.
+Med vend skærm til får spilleren i den anden ende af bordet en lille stribe i sin side af skærmen, vendt mod sig: i Stjernejagt spørgsmålet og – når der er trykket "Vis svar" – svaret, i Quizisk Roulette spørgsmålet, det valgte felt (svaret først, når det vises) og de viste svar, og i Tidslinje det valgte kort og resultatet med årstal, og i Kort & godt fotoet, stedet og quizspørgsmålet (det rigtige svar først, når der er svaret).
+"⟲ Vend skærmen" i menuen vender skærmen med det samme. Alle spil har også knappen ⛶ (fuld skærm til/fra) i topbjælken og i menuen; på iPhone, hvor Safari ikke kan gå i fuld skærm, forklarer knappen, hvordan appen lægges på hjemmeskærmen.
+På telefon bliver knapperne til ikoner, modspillerens felt bliver mindre, og på en telefon på langs gøres kortene i Tidslinje og fotoet i Kort & godt mindre, så det hele kan ses.
 Kortene ligger i `kort/tidslinje.js` (begivenheder fra appens egne årstalsspørgsmål, rouletten, Danmarkshistoriens kanon og Wikidata), spillet i `tidslinje.js`.
 
 ## Quizisk Roulette – et andet spil i samme app (koden hedder stadig `kransen`)

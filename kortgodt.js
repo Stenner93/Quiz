@@ -71,7 +71,7 @@ function kgTimerForPhase() {
 
 /* ---------- opsætning ---------- */
 function kgSetup() {
-  const st = Object.assign({ v: 'dk', size: 'm', target: 20 }, store.get(K_KGSET, {}));
+  const st = Object.assign({ v: 'dk', size: 'm', target: 20, flip: true }, store.get(K_KGSET, {}));
   const draw = () => {
     const pn = () => settings.names.map((n, i) => n.trim() || `Spiller ${i + 1}`);
     const n = Object.values(kgPlaces()).filter(p => p.v === st.v).length, R = KG_VERS[st.v].r;
@@ -89,16 +89,18 @@ function kgSetup() {
         <p class="hint">Runden spilles færdig, så alle får lige mange ture. Står flere lige, spilles der videre.</p></div>
       <div class="card"><h2>Timeglas</h2>${seg('kgClSeg', kgTimerOn ? 1 : 0, [[1, '1 minut pr. svar'], [0, 'Fra – spil i ro og mag']])}
         <p class="hint">Kan også slås til og fra undervejs med ⏳ øverst i spillet.</p></div>
+      ${setupFlip(st)}
       <div class="row center"><button class="btn primary big" id="kgGo">Start Kort &amp; godt</button><button class="btn big" id="kgRules0">Regler</button></div>`;
     renderPlayers($('#kgPl'), draw);
     const bind = (id, f) => document.querySelectorAll(`#${id} button`).forEach(b => b.onclick = () => { f(b.dataset.v); draw(); });
     bind('kgVSeg', v => st.v = v); bind('kgSSeg', v => st.size = v); bind('kgTSeg', v => st.target = +v);
     bind('kgClSeg', v => { if ((v === '1') !== kgTimerOn) kgTimerToggle(); });
+    document.querySelectorAll('#kgSetupBody [data-flip] button').forEach(b => b.onclick = () => { st.flip = b.dataset.f === '1'; draw(); });
     $('#kgRules0').onclick = kgRules;
     $('#kgGo').onclick = async () => {
       const saved = store.get(K_KG, null);
       if (saved && saved.phase !== 'end' && !(await uiConfirm('Starte et nyt spil Kort & godt? Det gemte spil overskrives.', 'Start nyt'))) return;
-      store.set(K_KGSET, Object.assign(store.get(K_KGSET, {}), { v: st.v, size: st.size, target: st.target }));
+      store.set(K_KGSET, Object.assign(store.get(K_KGSET, {}), { v: st.v, size: st.size, target: st.target, flip: st.flip }));
       kgStart(st, pn());
     };
   };
@@ -115,7 +117,8 @@ function kgDeck(v) {
 function kgStart(st, names) {
   KGG = {
     v: st.v, size: st.size, rkm: KG_VERS[st.v].r[st.size], target: st.target,
-    players: names.map((name, i) => ({ name, color: PCOL[i], pts: 0, hits: 0 })),
+    players: names.map((name, i) => ({ name, color: PCOL[i], pts: 0, hits: 0, side: sideOf(i) })),
+    flip: !!st.flip, flipX: false,
     turn: 0, starter: 0, round: 1, deck: kgDeck(st.v), card: null, phase: 'place', winners: [],
   };
   kgUndo = []; kgNext(); kgShow();
@@ -218,7 +221,13 @@ function kgMapBuild() {
 }
 function kgView() { const M = KG_MAPS[KGG.v]; kgVB = { x: 0, y: 0, w: M.W, h: M.H }; kgSetVB(); }
 function kgSetVB() { const s = kgSvg(); if (s) s.setAttribute('viewBox', `${kgVB.x} ${kgVB.y} ${kgVB.w} ${kgVB.h}`); kgMarks(); }
-function kgPt(cx, cy) { const p = new DOMPoint(cx, cy).matrixTransform(kgSvg().getScreenCTM().inverse()); return { x: p.x, y: p.y }; }
+// skærmpunkt → kortets koordinater. Regnes selv ud fra kortets kasse, så det også passer, når skærmen er vendt 180°
+function kgPt(cx, cy) {
+  const svg = kgSvg(), r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
+  if (document.body.classList.contains('kgflip')) { cx = r.left + r.right - cx; cy = r.top + r.bottom - cy; }
+  const k = Math.min(r.width / vb.width, r.height / vb.height), ox = r.left + (r.width - vb.width * k) / 2, oy = r.top + (r.height - vb.height * k) / 2;
+  return { x: vb.x + (cx - ox) / k, y: vb.y + (cy - oy) / k };
+}
 function kgZoomAt(c, f) {
   const M = KG_MAPS[KGG.v], w = Math.min(M.W * 1.2, Math.max(M.W / 16, kgVB.w / f)), k = w / kgVB.w;
   kgVB = { x: c.x - (c.x - kgVB.x) * k, y: c.y - (c.y - kgVB.y) * k, w, h: kgVB.h * k }; kgSetVB();
@@ -334,7 +343,32 @@ function kgRender() {
   on('kgStopBtn', kgStop); on('kgOn', kgGoOn); on('kgNextBtn', kgEndTurn); on('kgFlag', kgFlag); on('kgSeeEnd', kgShowEnd);
   document.querySelectorAll('#kgTurn .kgopt').forEach(b => b.onclick = () => kgAnswer(+b.dataset.i));
   $('#kgUndoBtn').disabled = !kgUndo.length;
-  kgMarks(); kgTimerShow();
+  kgMarks(); kgTimerShow(); kgOrient();
+}
+// vend skærmen mod den, der har tur – og giv spilleren overfor sit eget felt
+function kgOrient() {
+  const p = KGG && KGG.players[KGG.turn], live = !!KGG && !$('#kortgodt').classList.contains('hidden');
+  document.body.classList.toggle('kgflip', live && (!!KGG.flip && !!p && p.side === 'up') !== !!KGG.flipX);
+  setFlipBtn($('#kgFlipBtn'), !!(KGG && KGG.flip));
+  kgOpp();
+}
+// modspillerens felt: fotoet og det, der sker – svaret på quizspørgsmålet først, når det er afgjort
+function kgOpp() {
+  const on = !!KGG && !!KGG.flip && KGG.phase !== 'end' && !$('#kortgodt').classList.contains('hidden') && oppAcross(KGG.players, KGG.turn);
+  if (!on) return oppView(false);
+  const c = kgPlace(KGG.card), P = kgP(), ph = KGG.phase;
+  const pic = `<img class="oppph" src="${kgImg(c.id)}" alt="">`;
+  let body = '';
+  if (ph === 'place') body = `<div class="oppq">Hvad er det – og hvor ligger det?</div><div class="oppa"><small>${esc(P.name)} siger navnet og sætter cirklen på kortet.</small></div>`;
+  else {
+    body = `<div class="oppq">${esc(c.n)} <small>${esc(c.by)}</small></div>`;
+    if (ph === 'name') body += `<div class="oppa ${KGG.hit ? 'good' : 'wrong'}"><b>${KGG.hit ? 'Inden for cirklen' : 'Uden for cirklen'}</b> Sagde ${esc(P.name)} det rigtige navn?</div>`;
+    else if (ph === 'quiz' || ph === 'choice' || (ph === 'over' && KGG.answered != null && KGG.ans != null)) {
+      const qi = ph === 'quiz' ? KGG.qi : KGG.answered, q = c.q[qi], ord = KGG.ord[qi], right = ord.indexOf(0);
+      body += `<div class="oppa"><span>${esc(q[0])}</span></div><div class="oppchips">${ord.map((k, i) => `<span class="oppchip ${ph !== 'quiz' ? (i === right ? 'ok' : i === KGG.ans ? 'bad' : '') : ''}">${'ABC'[i]} · ${esc(q[1 + k])}</span>`).join('')}</div>`;
+    } else if (ph === 'over') body += `<div class="oppa wrong"><b>Turen er slut</b> ${esc(KGG.result || '')}</div>`;
+  }
+  oppView(true, `<div class="oppkg">${pic}<div class="oppkgt">${oppHead(`<b>${esc(P.name)}</b> har tur · ${KGG.bank || 0} point i turen`, P.color)}${body}</div></div>`);
 }
 function kgZoomPhoto() {
   const c = kgPlace(KGG.card), known = KGG.phase !== 'place';
@@ -363,7 +397,8 @@ function kgPicZoom(box) {
     const nz = Math.min(6, Math.max(1, z * f)), k = nz / z;
     x = cx - (cx - x) * k; y = cy - (cy - y) * k; z = nz; clamp();
   };
-  const rel = e => { const r = box.getBoundingClientRect(); return [e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2]; };
+  const fl = () => document.body.classList.contains('kgflip') ? -1 : 1;
+  const rel = e => { const r = box.getBoundingClientRect(); return [fl() * (e.clientX - r.left - r.width / 2), fl() * (e.clientY - r.top - r.height / 2)]; };
   box.querySelectorAll('[data-z]').forEach(b => b.onclick = ev => { ev.stopPropagation(); zoomAt(+b.dataset.z, 0, 0); });
   img.addEventListener('dragstart', e => e.preventDefault());
   box.addEventListener('wheel', e => { e.preventDefault(); const [cx, cy] = rel(e); zoomAt(e.deltaY < 0 ? 1.25 : 0.8, cx, cy); }, { passive: false });
@@ -379,9 +414,9 @@ function kgPicZoom(box) {
     P.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (g.t === 'pinch' && P.size === 2) {
       const [a, b] = [...P.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
-      const r = box.getBoundingClientRect(), cx = (a.x + b.x) / 2 - r.left - r.width / 2, cy = (a.y + b.y) / 2 - r.top - r.height / 2;
+      const r = box.getBoundingClientRect(), cx = fl() * ((a.x + b.x) / 2 - r.left - r.width / 2), cy = fl() * ((a.y + b.y) / 2 - r.top - r.height / 2);
       if (g.d > 0) zoomAt(d / g.d, cx, cy); g.d = d;
-    } else if (g.t === 'pan' && z > 1.01) { x += e.clientX - g.x; y += e.clientY - g.y; g.x = e.clientX; g.y = e.clientY; clamp(); }
+    } else if (g.t === 'pan' && z > 1.01) { x += fl() * (e.clientX - g.x); y += fl() * (e.clientY - g.y); g.x = e.clientX; g.y = e.clientY; clamp(); }
   });
   const up = e => { P.delete(e.pointerId); if (P.size === 1) { const [a] = [...P.values()]; g = { t: 'pan', x: a.x, y: a.y }; } else if (!P.size) g = null; };
   box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
@@ -417,8 +452,9 @@ function kgRules() {
 function kgMenu() {
   openModal(`<div class="qbody"><div class="mtitle">Menu</div>
     <div class="row center"><button class="btn" id="kgM1">Fortsæt</button><button class="btn" id="kgM2">Regler</button>
-      <button class="btn" id="kgM3">Spring stedet over</button><button class="btn" id="kgM4">Forsiden</button></div>
+      <button class="btn" id="kgM3">Spring stedet over</button><button class="btn" id="kgM5">⟲ Vend skærmen</button>${fsMenuBtn()}<button class="btn" id="kgM4">Forsiden</button></div>
     <p class="hint">"Spring stedet over" giver spilleren et nyt sted uden at miste turen – fx hvis billedet afslører svaret.</p></div>`);
+  $('#kgM5').onclick = () => { KGG.flipX = !KGG.flipX; kgSave(); closeModal(); kgRender(); };
   $('#kgM1').onclick = closeModal; $('#kgM2').onclick = kgRules; $('#kgM4').onclick = () => { kgTimerStop(); goHome(); };
   $('#kgM3').onclick = () => { closeModal(); if (KGG.phase === 'end') return; kgSnap(); kgNext(); kgView(); kgRender(); kgTimerForPhase(); };
 }
@@ -430,6 +466,7 @@ function kgInit() {
   $('#kgMenu').onclick = kgMenu;
   $('#kgRulesBtn').onclick = kgRules;
   $('#kgTimer').onclick = kgTimerToggle;
+  $('#kgFlipBtn').onclick = () => { if (!KGG) return; KGG.flip = !KGG.flip; kgSave(); kgOrient(); };
   $('#kgUndoBtn').onclick = () => {
     if (!kgUndo.length) return;
     const prev = KGG; KGG = JSON.parse(kgUndo.pop()); kgSave(); closeModal();

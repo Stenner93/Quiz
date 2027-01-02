@@ -157,7 +157,7 @@ function bindSetup(box, sets, st, draw) {
   box.querySelectorAll('[data-flip] button').forEach(b => b.onclick = () => { st.flip = b.dataset.f === '1'; draw(); });
 }
 // vend-skærm-knap til spillenes panel: viser og skifter til/fra undervejs
-function setFlipBtn(b, on) { if (!b) return; b.innerHTML = `⟲ Vend<span class="gl"> skærm</span>: ${on ? 'til' : 'fra'}`; b.classList.toggle('on', on); }
+function setFlipBtn(b, on) { if (!b) return; b.innerHTML = `⟲<span class="gs"> Vend</span><span class="gl"> skærm</span><span class="gs">: ${on ? 'til' : 'fra'}</span>`; b.title = `Vend skærm: ${on ? 'til' : 'fra'}`; b.classList.toggle('on', on); }
 /* ---------- Modspillerens felt ----------
    Med "vend skærm" til får spilleren i den anden ende af bordet en lille stribe i sin side af skærmen,
    vendt mod sig, med spørgsmålet og svaret – så modspilleren kan læse med og dømme. */
@@ -180,6 +180,7 @@ function showScreen(sel) {
   if (sel !== '#kransen') document.body.classList.remove('krflip');
   if (sel !== '#tidslinje') document.body.classList.remove('tlflip');
   if (sel !== '#game') document.body.classList.remove('sjflip');
+  if (sel !== '#kortgodt') document.body.classList.remove('kgflip');
   if (sel !== '#kortgodt' && typeof kgTimerStop === 'function') kgTimerStop();
   oppView(false);
 }
@@ -758,7 +759,7 @@ function showMenu() {
     <div class="row">${Array.from({ length: NC }, (_, i) => i + 1).map(n => `<button class="btn ${S.need === n ? 'primary' : ''}" data-need="${n}" ${S.q && S.q.kind === 'final' ? 'disabled' : ''}>${n}</button>`).join('')}</div>
     ${S.q && S.q.kind === 'final' ? '<div class="hint">Kan ikke ændres midt i et finalekort.</div>' : ''}
     <div class="row"><button class="btn" id="mRep">⚑ Rapporter (${store.get(K_FLAGS, []).filter(f => !f.sent).length} ikke sendt)</button></div>
-    <div class="row"><button class="btn" id="mFs">Fuld skærm</button><button class="btn" id="mSetup">Afslut til startskærm (spillet gemmes)</button></div>
+    <div class="row"><button class="btn" id="mFlip">⟲ Vend skærmen</button>${fsMenuBtn()}<button class="btn" id="mSetup">Afslut til startskærm (spillet gemmes)</button></div>
     <div class="row"><button class="btn primary big" id="mClose">Tilbage til spillet</button></div>
   </div>`);
   document.querySelectorAll('#mbox [data-src]').forEach(b => b.onclick = () => { settings.source = b.dataset.src; store.set(K_SET, settings); showMenu(); });
@@ -766,8 +767,8 @@ function showMenu() {
     if (S.q && S.q.kind === 'final') return;
     snapshot(); S.need = +b.dataset.need; if (THEME === 'alm') { settings.need = S.need; store.set(K_SET, settings); } save(); render(); showMenu();
   });
-  $('#mFs').onclick = goFullscreen;
   $('#mRep').onclick = () => showReports(showMenu);
+  $('#mFlip').onclick = () => { S.flipX = !S.flipX; save(); closeModal(); render(); };
   $('#mSetup').onclick = showSetup;
   $('#mClose').onclick = () => { closeModal(); if (S.phase !== 'roll' && S.phase !== 'move') showPhaseModal(); };
 }
@@ -862,10 +863,25 @@ function importText(text, filename) {
 /* =========================================================
    DIVERSE
    ========================================================= */
+// fuld skærm til/fra – alle spil har knappen ⛶ i topbjælken og i menuen
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+const fsOk = () => !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+const fsStandalone = () => matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
 function goFullscreen() {
   const d = document.documentElement;
-  if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen().catch(() => {});
+  if (fsEl()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+  if (fsOk()) { const r = (d.requestFullscreen || d.webkitRequestFullscreen).call(d); if (r && r.catch) r.catch(() => {}); return; }
+  uiAlert(fsStandalone() ? 'Appen kører allerede i fuld skærm fra hjemmeskærmen.'
+    : 'Denne browser kan ikke vise siden i fuld skærm (det gælder fx Safari på iPhone). Tryk i stedet på Del-knappen og vælg "Føj til hjemmeskærm" – så åbner appen i fuld skærm uden adresselinje.');
 }
+function fsSync() {
+  const on = !!fsEl();
+  document.querySelectorAll('.fsb').forEach(b => { b.classList.toggle('on', on); b.title = on ? 'Afslut fuld skærm' : 'Fuld skærm'; b.setAttribute('aria-label', b.title); });
+  document.querySelectorAll('[data-fs]').forEach(b => { b.textContent = on ? 'Afslut fuld skærm' : 'Fuld skærm'; });
+}
+document.addEventListener('fullscreenchange', fsSync); document.addEventListener('webkitfullscreenchange', fsSync);
+// fælles knap til spillenes menuer
+const fsMenuBtn = () => `<button class="btn" data-fs onclick="goFullscreen()">${fsEl() ? 'Afslut fuld skærm' : 'Fuld skærm'}</button>`;
 let wakeLock = null;
 async function keepAwake() {
   try { if ('wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => wakeLock = null); } } catch {}
@@ -895,6 +911,7 @@ function init() {
   };
   $('#rulesBtn').onclick = showRules; $('#rules2Btn').onclick = showRules;
   $('#fsBtn').onclick = goFullscreen;
+  document.querySelectorAll('.fsb').forEach(b => b.onclick = goFullscreen); fsSync();
   $('#repBtn').onclick = () => showReports(() => { closeModal(); renderHome(); });
   $('#menuBtn').onclick = showMenu;
   $('#undoBtn').onclick = undo;
